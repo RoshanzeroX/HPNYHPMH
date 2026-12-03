@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F2942"><title>Admin | โหวตธีมปีใหม่ 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>tailwind.config={theme:{extend:{colors:{paper:'#FAF9F6',navy:'#0F2942',brick:'#FF5722'},fontFamily:{sans:['IBM Plex Sans Thai','sans-serif']},transitionTimingFunction:{DEFAULT:'cubic-bezier(0.16,1,0.3,1)'}}}}</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<style>
+:root{--e:cubic-bezier(0.16,1,0.3,1)}
+body{-webkit-tap-highlight-color:transparent}
+@keyframes rv{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rv{opacity:0}.go .rv{animation:rv .8s var(--e) both;animation-delay:calc(var(--i)*80ms)}.sw{animation:rv .5s var(--e) both}
+.tap{transition:transform .5s var(--e),background-color .3s var(--e),color .3s var(--e)}.tap:active{transform:scale(.97);transition-duration:.08s}
+.ub{position:relative}.ub::after{content:"";position:absolute;inset:-2px;border:2px solid #FF5722;opacity:0;transform:scale(.94);pointer-events:none;transition:transform .6s var(--e),opacity .6s var(--e)}
+.ub:active::after{opacity:1;transform:scale(1);transition-duration:.25s}
+.bar{transition:transform .8s var(--e);will-change:transform}
+.im{position:relative;background:#e9e6dd;display:grid;place-items:center;overflow:hidden}.im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#rp::-webkit-scrollbar,#ch::-webkit-scrollbar{width:6px}#rp::-webkit-scrollbar-thumb,#ch::-webkit-scrollbar-thumb{background:#0F294255}
+input[type=text],input[type=url],input[type=password],select{height:2.5rem;padding:0 .7rem;background:#fff;border:1px solid rgba(15,41,66,.4);outline:none;min-width:0;border-radius:0;transition:border-color .3s var(--e)}
+input:focus,select:focus{border-color:#0F2942}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1!important}}
+</style></head>
+<body class="bg-paper text-navy font-sans antialiased h-dvh overflow-hidden">
+
+<div id="login" class="h-dvh grid place-items-center px-5"><div class="w-full max-w-sm">
+ <p class="text-[11px] tracking-[.14em] uppercase text-navy/60">DW/DH แม่สาย</p><h1 class="mt-1 text-4xl font-bold">Admin</h1>
+ <div class="mt-6 space-y-3"><input id="u" type="text" placeholder="User" autocomplete="username" class="w-full !h-12"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" class="w-full !h-12">
+ <button id="lb" class="tap ub w-full h-14 bg-brick text-white text-lg font-bold">เข้าสู่ระบบ</button><p id="le" class="text-sm font-medium text-brick h-5"></p></div></div></div>
+
+<div id="app" class="hidden h-dvh flex-col max-w-6xl mx-auto px-4">
+ <header class="rv h-14 shrink-0 flex items-center justify-between gap-3" style="--i:0">
+  <div class="min-w-0"><p class="text-[10px] tracking-[.14em] uppercase text-navy/60 leading-none">โหวตธีมปีใหม่ 2026</p><h1 class="text-xl font-bold leading-tight">ระบบหลังบ้าน</h1></div>
+  <div class="flex items-center gap-2 text-sm">
+   <button id="vp" class="tap h-9 px-3 border border-navy font-semibold flex items-center gap-2"><i id="vd" class="w-2 h-2 rounded-full bg-green-600"></i><span id="vt"></span></button>
+   <a href="index.html" target="_blank" class="hidden sm:block underline">หน้าพนักงาน</a><button id="lo" class="tap h-9 px-3 border border-navy/40">ออก</button></div>
+ </header>
+ <nav id="nav" class="rv shrink-0 flex border-y-2 border-navy mb-3" style="--i:1"></nav>
+ <main class="flex-1 min-h-0 grid md:grid-cols-12 gap-4 pb-3">
+  <section id="pD" class="md:col-span-5 min-h-0 flex-col gap-3">
+   <div class="rv grid grid-cols-3 gap-2" style="--i:2">
+    <div class="bg-navy text-paper p-3"><b id="sT" class="block text-3xl tabular-nums leading-none">0</b><small class="text-[11px] opacity-70">โหวตทั้งหมด</small></div>
+    <div class="border border-navy/30 p-3 bg-white"><b id="sN" class="block text-3xl tabular-nums leading-none">0</b><small class="text-[11px] text-navy/60">ระบุชื่อ</small></div>
+    <div class="border border-navy/30 p-3 bg-white"><b id="sA" class="block text-3xl tabular-nums leading-none">0</b><small class="text-[11px] text-navy/60">ไม่ระบุชื่อ</small></div></div>
+   <ol id="ch" class="rv flex-1 min-h-0 overflow-y-auto border-t-2 border-navy" style="--i:3"></ol>
+   <div class="rv grid grid-cols-2 gap-2" style="--i:4"><button id="csv" class="tap ub h-11 bg-navy text-paper font-semibold text-sm">⬇ CSV ผู้โหวต</button><button id="csv2" class="tap ub h-11 border-2 border-navy font-semibold text-sm">⬇ CSV สรุปคะแนน</button></div>
+  </section>
+  <section id="pR" class="rv md:col-span-7 min-h-0 flex-col border-2 border-navy bg-white" style="--i:3"><div id="rp" class="flex-1 min-h-0 overflow-y-auto"></div></section>
+ </main>
+</div>
+<div id="toast" class="fixed z-50 left-1/2 -translate-x-1/2 top-4 bg-navy text-paper px-4 py-3 text-sm opacity-0 -translate-y-4 transition pointer-events-none"></div>
+
+<script>
+firebase.initializeApp({apiKey:"AIzaSyCI_MfNnGF4Ow2C61y_UZ_DzgBH2oghPBg",authDomain:"dw-dh-hpny-vote.firebaseapp.com",databaseURL:"https://dw-dh-hpny-vote-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"dw-dh-hpny-vote"});
+const db=firebase.database(),$=id=>document.getElementById(id),TS=firebase.database.ServerValue.TIMESTAMP;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const H=(s,seed=0)=>{let a=0xdeadbeef^seed,b=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return 4294967296*(2097151&b)+(a>>>0)};
+const OK=4332591976333546,RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const DEF=[["theme_gold","Gold & Glamour","ทองแชมเปญ ประกายหรู","#C9A24B,#1A1A1A,#F3E3B0"],["theme_black","Black Tie Party","เรียบหรูแบบ Black Tie","#111111,#FFFFFF,#8A8A8A"],["theme_retro","ย้อนยุค 90s","ย้อนยุคสีสดจัด","#FF4F9A,#2EC4B6,#FFD23F"],["theme_white","White Party","ขาวล้วน สะอาดตา","#FFFFFF,#E8E4DA,#B7C4D6"],["theme_hawaii","Hawaiian Beach","ลายดอกไม้ โทนทะเล","#00A6A6,#FF7A59,#FFD166"],["theme_mask","Masquerade Night","หน้ากากลึกลับ โทนหรู","#5B1A3A,#C9A24B,#1A1A1A"]];
+let T={},V={},S={votingOpen:true,allowAdd:true},tab="dash",tt,dirty=0;
+const NAV={dash:"ภาพรวม",votes:"ผู้โหวต",themes:"หมวดหมู่",set:"ตั้งค่า"};
+function toast(m){const e=$("toast");e.textContent=m;e.classList.remove("opacity-0","-translate-y-4");clearTimeout(tt);tt=setTimeout(()=>e.classList.add("opacity-0","-translate-y-4"),2500)}
+function cu(el,to,d=0,suf=""){const from=+el.dataset.v||0;el.dataset.v=to;if(RM||from===to){el.textContent=to.toFixed(d)+suf;return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/800),e=1-Math.pow(1-k,4);el.textContent=(from+(to-from)*e).toFixed(d)+suf;if(k<1)requestAnimationFrame(f)})(t0)}
+function readImg(f,cb){const fr=new FileReader;fr.onload=()=>{const i=new Image;i.onload=()=>{const s=Math.min(1,480/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.72))};i.src=fr.result};fr.readAsDataURL(f)}
+const imgH=(u,c="w-10 h-12")=>`<div class="im ${c} shrink-0">🖼${u?`<img src="${esc(u)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:""}</div>`;
+const fmt=t=>t?new Date(t).toLocaleString("th-TH",{dateStyle:"short",timeStyle:"short"}):"-";
+const tl=()=>Object.entries(T).map(([id,t])=>({id,...t,n:0}));
+function counts(){const L=tl(),m={};L.forEach(t=>m[t.id]=t);Object.values(V).forEach(v=>m[v.themeId]&&m[v.themeId].n++);return L.sort((a,b)=>b.n-a.n||(a.name||"").localeCompare(b.name||"","th"))}
+function dl(name,rows){const c="\ufeff"+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(",")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv;charset=utf-8"}));a.download=name;a.click()}
+
+function login(){if(H($("u").value.trim().toLowerCase()+":"+$("pw").value)===OK){sessionStorage.adm=1;init()}else $("le").textContent="User หรือ Password ไม่ถูกต้อง"}
+$("lb").onclick=login;$("pw").onkeydown=e=>e.key==="Enter"&&login();$("lo").onclick=()=>{sessionStorage.removeItem("adm");location.reload()};
+$("vp").onclick=()=>db.ref("settings/votingOpen").set(!S.votingOpen);
+
+function renderNav(){$("nav").innerHTML=Object.entries(NAV).map(([k,v])=>`<button data-t="${k}" class="tap ub flex-1 h-11 text-sm font-semibold ${k=="dash"?"md:hidden":""} ${k==tab?"bg-navy text-paper":(tab=="dash"&&k=="votes")?"md:bg-navy md:text-paper":""}">${v}</button>`).join("");
+ $("pD").className="md:col-span-5 min-h-0 gap-3 "+(tab=="dash"?"flex":"hidden md:flex")+" flex-col";
+ $("pR").className="md:col-span-7 min-h-0 border-2 border-navy bg-white flex-col "+(tab=="dash"?"hidden md:flex":"flex")}
+function renderChart(){
+ const R=counts(),sum=R.reduce((a,t)=>a+t.n,0),mx=Math.max(1,...R.map(t=>t.n)),ol=$("ch"),have={};
+ [...ol.children].forEach(li=>have[li.dataset.id]=li);const ids=new Set(R.map(t=>t.id));for(const id in have)if(!ids.has(id))have[id].remove();
+ R.forEach((t,i)=>{let li=have[t.id];if(!li){li=document.createElement("li");li.dataset.id=t.id;li.className="py-2.5 border-b border-navy/15";
+  li.innerHTML=`<div class="flex items-baseline gap-2"><span class="rk w-6 tabular-nums font-bold"></span><span class="nm flex-1 min-w-0 truncate text-sm"></span><b class="pc tabular-nums text-sm">0.0%</b><span class="tabular-nums text-xs text-navy/60 w-12 text-right"><i class="ct not-italic">0</i> โหวต</span></div><div class="mt-1.5 h-2 bg-navy/10 overflow-hidden"><div class="bar h-full w-full origin-left" style="transform:scaleX(0)"></div></div>`}
+  li.querySelector(".rk").textContent=i+1;li.querySelector(".nm").textContent=t.name;
+  const b=li.querySelector(".bar");b.className="bar h-full w-full origin-left "+(i==0?"bg-navy":i<3?"bg-navy/70":"bg-navy/35");
+  cu(li.querySelector(".pc"),sum?t.n/sum*100:0,1,"%");cu(li.querySelector(".ct"),t.n);ol.appendChild(li);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.transform=`scaleX(${t.n/mx})`))});
+ const tot=Object.keys(V).length,an=Object.values(V).filter(v=>!v.name).length;cu($("sT"),tot);cu($("sN"),tot-an);cu($("sA"),an)}
+function renderRight(force){
+ const rp=$("rp"),a=document.activeElement;if(!force&&rp.contains(a)&&/INPUT|SELECT/.test(a.tagName)){dirty=1;return}dirty=0;
+ const k=tab=="dash"?"votes":tab,L=tl();let h="";
+ if(k=="votes")h=`<div class="px-4 py-3 border-b border-navy/20 text-sm font-semibold sticky top-0 bg-white z-10">ผู้โหวต ${Object.keys(V).length} คน</div>`+(Object.entries(V).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).map(([id,v])=>`<div class="flex items-center gap-2 px-4 py-2 border-b border-navy/10"><div class="flex-1 min-w-0"><p class="truncate text-sm font-medium">${v.name?esc(v.name):'<i class="text-navy/50 font-normal">ไม่ระบุชื่อ</i>'}</p><p class="text-[11px] text-navy/50 tabular-nums">${fmt(v.at)}</p></div><select data-vt="${esc(id)}" class="w-36 sm:w-48 text-sm">${L.map(t=>`<option value="${esc(t.id)}"${t.id==v.themeId?" selected":""}>${esc(t.name)}</option>`).join("")}${T[v.themeId]?"":"<option selected>(ธีมถูกลบ)</option>"}</select><button data-dv="${esc(id)}" class="tap ub h-10 px-3 border border-brick text-brick text-sm font-semibold">ลบ</button></div>`).join("")||'<p class="p-6 text-sm text-navy/50">ยังไม่มีผู้โหวต</p>');
+ if(k=="themes")h=`<div class="p-3 border-b border-navy/20 flex gap-2 sticky top-0 bg-white z-10"><input id="nn" type="text" placeholder="ชื่อธีมใหม่" class="w-28 sm:w-40"><input id="ni" type="url" placeholder="ลิงก์รูป" class="flex-1"><button id="na" class="tap ub h-10 px-4 bg-navy text-paper font-semibold text-sm">+ เพิ่ม</button></div>`+L.map(t=>`<div class="tr flex items-center gap-2 px-3 py-2 border-b border-navy/10" data-id="${esc(t.id)}">${imgH(t.img)}<input class="en w-28 sm:w-40" type="text" value="${esc(t.name)}"><input class="ei flex-1" type="text" value="${t.img&&t.img.startsWith("data:")?"":esc(t.img)}" placeholder="${t.img&&t.img.startsWith("data:")?"(อัปโหลดไว้)":"ลิงก์รูป"}"><input type="file" accept="image/*" class="ef" hidden><button data-up class="tap h-10 w-10 border border-navy/40" title="อัปโหลด">📁</button><button data-sv class="tap ub h-10 px-3 bg-navy text-paper text-sm font-semibold">บันทึก</button><button data-dt class="tap ub h-10 px-3 border border-brick text-brick text-sm font-semibold">ลบ</button></div>`).join("");
+ if(k=="set")h=`<div class="p-4 space-y-3"><label class="flex items-center justify-between h-12 px-4 border border-navy/30 cursor-pointer text-sm font-medium">เปิดรับโหวต<input type="checkbox" id="vo" class="w-5 h-5 accent-navy" ${S.votingOpen?"checked":""}></label><label class="flex items-center justify-between h-12 px-4 border border-navy/30 cursor-pointer text-sm font-medium">ให้พนักงานเสนอธีมเอง<input type="checkbox" id="ao" class="w-5 h-5 accent-navy" ${S.allowAdd?"checked":""}></label>
+ <p class="pt-2 text-[11px] tracking-[.14em] uppercase text-brick">โซนอันตราย</p><div class="grid sm:grid-cols-3 gap-2"><button id="rv" class="tap ub h-12 border-2 border-brick text-brick font-semibold text-sm">รีเซ็ตคะแนน</button><button id="rd" class="tap ub h-12 border-2 border-navy font-semibold text-sm">คืนธีมเริ่มต้น</button><button id="rt" class="tap ub h-12 border-2 border-brick text-brick font-semibold text-sm">ลบธีมทั้งหมด</button></div></div>`;
+ rp.innerHTML=h}
+function render(){renderNav();renderChart();renderRight();$("vd").className="w-2 h-2 rounded-full "+(S.votingOpen?"bg-green-600":"bg-brick");$("vt").textContent=S.votingOpen?"เปิดรับโหวต":"ปิดรับโหวต"}
+function swap(){const e=$("rp");e.classList.remove("sw");void e.offsetWidth;e.classList.add("sw")}
+document.addEventListener("focusout",()=>{if(dirty)setTimeout(()=>renderRight(),0)});
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset,row=b.closest(".tr");
+ if(d.t){tab=d.t;renderNav();renderRight(1);swap();return}
+ if(b.id=="csv")return dl("votes.csv",[["ชื่อ","ธีม","เวลา"],...Object.values(V).map(v=>[v.name||"ไม่ระบุชื่อ",T[v.themeId]?.name||"-",fmt(v.at)])]);
+ if(b.id=="csv2")return dl("summary.csv",[["ธีม","คะแนน"],...counts().map(t=>[t.name,t.n])]);
+ if(d.dv&&confirm("ลบคะแนนนี้? (ผู้โหวตจะโหวตใหม่ได้)"))return db.ref("votes/"+d.dv).remove().then(()=>toast("ลบแล้ว"));
+ if(b.id=="na"){const n=$("nn").value.trim();if(!n)return toast("กรุณาใส่ชื่อ");await db.ref("themes").push({name:n,img:$("ni").value.trim(),at:TS});return toast("เพิ่มแล้ว")}
+ if(d.up!==undefined)return row.querySelector(".ef").click();
+ if(d.sv!==undefined){const n=row.querySelector(".en").value.trim(),i=row.querySelector(".ei").value.trim(),u={name:n};if(!n)return toast("ชื่อว่างไม่ได้");const im=row.dataset.new||i;if(im)u.img=im;await db.ref("themes/"+row.dataset.id).update(u);return toast("บันทึกแล้ว")}
+ if(d.dt!==undefined){const id=row.dataset.id,n=Object.values(V).filter(v=>v.themeId==id).length;if(!confirm(`ลบธีมนี้${n?` และคะแนน ${n} รายการ`:""}?`))return;const u={["themes/"+id]:null};Object.entries(V).forEach(([k,v])=>v.themeId==id&&(u["votes/"+k]=null));await db.ref().update(u);return toast("ลบแล้ว")}
+ if(b.id=="rv"&&confirm("รีเซ็ตคะแนนทั้งหมด? ย้อนกลับไม่ได้"))return db.ref("votes").remove().then(()=>toast("รีเซ็ตแล้ว"));
+ if(b.id=="rd"){const u={};DEF.forEach(([id,n,ds,c])=>{if(!T[id])u[id]={name:n,desc:ds,colors:c,img:"",at:TS}});await db.ref("themes").update(u);return toast("คืนค่าแล้ว")}
+ if(b.id=="rt"&&confirm("ลบธีมและคะแนนทั้งหมด?")){await db.ref().update({themes:null,votes:null});toast("ลบแล้ว")}
+});
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.dataset.vt)return db.ref("votes/"+t.dataset.vt+"/themeId").set(t.value).then(()=>toast("เปลี่ยนธีมแล้ว"));
+ if(t.id=="vo")return db.ref("settings/votingOpen").set(t.checked);if(t.id=="ao")return db.ref("settings/allowAdd").set(t.checked);
+ if(t.classList.contains("ef")&&t.files[0]){const row=t.closest(".tr");readImg(t.files[0],d=>{row.dataset.new=d;row.querySelector(".im").innerHTML="<img src='"+d+"'>";toast("เลือกรูปแล้ว กด 'บันทึก'")})}});
+function init(){$("login").style.display="none";const a=$("app");a.classList.remove("hidden");a.classList.add("flex");requestAnimationFrame(()=>a.classList.add("go"));
+ db.ref("themes").on("value",s=>{T=s.val()||{};render()});db.ref("votes").on("value",s=>{V=s.val()||{};render()});
+ db.ref("settings").on("value",s=>{S={votingOpen:true,allowAdd:true,...(s.val()||{})};render()})}
+if(sessionStorage.adm)init();
+</script></body></html>
