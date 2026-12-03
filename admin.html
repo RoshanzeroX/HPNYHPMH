@@ -30,7 +30,7 @@ input:focus,select:focus{border-color:#0F2942}
 
 <div id="app" class="hidden h-dvh flex-col max-w-6xl mx-auto px-4">
  <header class="rv h-14 shrink-0 flex items-center justify-between gap-3" style="--i:0">
-  <div class="min-w-0"><p class="text-[10px] tracking-[.14em] uppercase text-navy/60 leading-none">โหวตธีมปีใหม่ 2026</p><h1 class="text-xl font-bold leading-tight">ระบบหลังบ้าน</h1></div>
+  <div class="min-w-0"><p class="text-[10px] tracking-[.14em] uppercase text-navy/60 leading-none">โหวตธีมปีใหม่ 2026</p><h1 class="text-xl font-bold leading-tight">ระบบหลังบ้าน <span class="text-[10px] font-medium text-navy/40">v2</span></h1></div>
   <div class="flex items-center gap-2 text-sm">
    <button id="vp" class="tap h-9 px-3 border border-navy font-semibold flex items-center gap-2"><i id="vd" class="w-2 h-2 rounded-full bg-green-600"></i><span id="vt"></span></button>
    <a href="index.html" target="_blank" class="hidden sm:block underline">หน้าพนักงาน</a><button id="lo" class="tap h-9 px-3 border border-navy/40">ออก</button></div>
@@ -74,7 +74,7 @@ $("vp").onclick=()=>db.ref("settings/votingOpen").set(!S.votingOpen);
 
 function renderNav(){$("nav").innerHTML=Object.entries(NAV).map(([k,v])=>`<button data-t="${k}" class="tap ub flex-1 h-11 text-sm font-semibold ${k=="dash"?"md:hidden":""} ${k==tab?"bg-navy text-paper":(tab=="dash"&&k=="votes")?"md:bg-navy md:text-paper":""}">${v}</button>`).join("");
  $("pD").className="md:col-span-5 min-h-0 gap-3 "+(tab=="dash"?"flex":"hidden md:flex")+" flex-col";
- $("pR").className="md:col-span-7 min-h-0 border-2 border-navy bg-white flex-col "+(tab=="dash"?"hidden md:flex":"flex")}
+ $("pR").className="rv md:col-span-7 min-h-0 border-2 border-navy bg-white flex-col "+(tab=="dash"?"hidden md:flex":"flex")}
 function renderChart(){
  const R=counts(),sum=R.reduce((a,t)=>a+t.n,0),mx=Math.max(1,...R.map(t=>t.n)),ol=$("ch"),have={};
  [...ol.children].forEach(li=>have[li.dataset.id]=li);const ids=new Set(R.map(t=>t.id));for(const id in have)if(!ids.has(id))have[id].remove();
