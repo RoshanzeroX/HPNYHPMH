@@ -395,7 +395,6 @@ body {
   background: #ffffff;
 }
 
-/* Size Chart Table & Pills */
 .size-chart-wrap {
   background: var(--admin-item-bg);
   border: 1px solid var(--glass-border);
