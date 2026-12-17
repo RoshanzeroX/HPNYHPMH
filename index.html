@@ -55,21 +55,18 @@
         </div>
 
         <div id="lockedNotice" class="hidden" style="background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.45); border-radius: 14px; padding: 12px; margin-bottom: 14px; font-size: 0.85rem; line-height: 1.5; color: var(--text-main);">
-          🔒 <strong>ข้อมูลถูกล็อกแล้ว</strong><br />
+          🔒 <strong id="lockedTitleText">ข้อมูลถูกล็อกแล้ว</strong><br />
           <span id="lockedSummaryText"></span><br />
-          <small style="color: var(--text-muted);">หากต้องการแก้ไข กรุณาติดต่อ Admin เพื่อปลดล็อก/รีเซ็ท หรือใช้สิทธิ์แก้ไขของเครื่องนี้ (ถ้าเป็นรายการที่เครื่องนี้บันทึก)</small>
+          <small style="color: var(--text-muted);" id="lockedHintText"></small>
         </div>
 
         <div class="form-group">
-          <label class="form-label">ไซส์เสื้อ</label>
-          <div class="size-grid" id="sizeGrid">
-            <div class="size-pill" data-size="S">S</div>
-            <div class="size-pill" data-size="M">M</div>
-            <div class="size-pill" data-size="L">L</div>
-            <div class="size-pill" data-size="XL">XL</div>
-            <div class="size-pill" data-size="2XL">2XL</div>
-            <div class="size-pill" data-size="3XL">3XL</div>
-            <div class="size-pill" data-size="4XL">4XL</div>
+          <label class="form-label">ตารางไซส์เสื้อ & ตัวเลือกไซส์ (แตะเลือกได้)</label>
+          <div class="size-chart-wrap" id="sizeChartWrap"></div>
+          <div class="size-quick-grid" id="sizeQuickGrid"></div>
+          <div class="selected-size-indicator">
+            <span>ไซส์ที่เลือก: <strong id="selectedSizeText">ยังไม่ได้เลือก</strong></span>
+            <span id="selectedSizeDetailText" style="font-size: 0.75rem;"></span>
           </div>
         </div>
 
@@ -153,13 +150,17 @@
           <label class="form-label">ไซส์เสื้อ</label>
           <select class="form-control" id="editSizeSelect">
             <option value="">-- ยังไม่ระบุ --</option>
-            <option value="S">S</option>
-            <option value="M">M</option>
-            <option value="L">L</option>
-            <option value="XL">XL</option>
-            <option value="2XL">2XL</option>
-            <option value="3XL">3XL</option>
-            <option value="4XL">4XL</option>
+            <option value="SSS">SSS (อก 32" / ยาว 23.5")</option>
+            <option value="SS">SS (อก 34" / ยาว 24.5")</option>
+            <option value="S">S (อก 36" / ยาว 25.5")</option>
+            <option value="M">M (อก 38" / ยาว 26.5")</option>
+            <option value="L">L (อก 40" / ยาว 27.5")</option>
+            <option value="XL">XL (อก 42" / ยาว 28.5")</option>
+            <option value="2XL">2XL (อก 44" / ยาว 29.5")</option>
+            <option value="3XL">3XL (อก 46" / ยาว 30.5")</option>
+            <option value="4XL">4XL (อก 48" / ยาว 31.5")</option>
+            <option value="5XL">5XL (อก 50" / ยาว 32.5")</option>
+            <option value="6XL">6XL (อก 52" / ยาว 33.5")</option>
           </select>
         </div>
         <div class="form-group">
@@ -216,6 +217,20 @@
       const STORAGE_KEY_DEVICE = "ny_shirt_device_quota_v1";
       const STORAGE_KEY_THEME = "ny_shirt_theme_v1";
       const DB_PATH = "newyear_shirts/members";
+
+      const SIZE_CHART_DATA = [
+        { size: "SSS", chest: "32", length: "23.5" },
+        { size: "SS",  chest: "34", length: "24.5" },
+        { size: "S",   chest: "36", length: "25.5" },
+        { size: "M",   chest: "38", length: "26.5" },
+        { size: "L",   chest: "40", length: "27.5" },
+        { size: "XL",  chest: "42", length: "28.5" },
+        { size: "2XL", chest: "44", length: "29.5" },
+        { size: "3XL", chest: "46", length: "30.5" },
+        { size: "4XL", chest: "48", length: "31.5" },
+        { size: "5XL", chest: "50", length: "32.5" },
+        { size: "6XL", chest: "52", length: "33.5" }
+      ];
 
       const DEFAULT_MEMBERS = [
         { id: "m1", name: "เจ้กันต์", size: "", text: "", number: "", locked: false, deviceId: "" },
@@ -397,6 +412,82 @@
         }
       }
 
+      function getSizeSpecText(sizeCode) {
+        const found = SIZE_CHART_DATA.find(item => item.size === sizeCode);
+        if (!found) return "";
+        return `รอบอก ${found.chest}" • ความยาว ${found.length}"`;
+      }
+
+      function renderSizeChart(isDisabled) {
+        const wrap = document.getElementById("sizeChartWrap");
+        const quickGrid = document.getElementById("sizeQuickGrid");
+
+        const sizeCells = SIZE_CHART_DATA.map(item => {
+          const active = selectedSize === item.size ? "active" : "";
+          return `<td><button type="button" class="size-pick-btn ${active}" data-size="${escapeHtml(item.size)}">${escapeHtml(item.size)}</button></td>`;
+        }).join("");
+
+        const chestCells = SIZE_CHART_DATA.map(item => `<td>${escapeHtml(item.chest)}</td>`).join("");
+        const lengthCells = SIZE_CHART_DATA.map(item => `<td>${escapeHtml(item.length)}</td>`).join("");
+
+        wrap.innerHTML = `
+          <table class="size-table">
+            <thead>
+              <tr>
+                <th>ขนาด SIZE</th>
+                ${sizeCells}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>รอบอก (นิ้ว) Inc.</th>
+                ${chestCells}
+              </tr>
+              <tr>
+                <th>ความยาว (นิ้ว) Inc.</th>
+                ${lengthCells}
+              </tr>
+            </tbody>
+          </table>
+        `;
+
+        quickGrid.innerHTML = SIZE_CHART_DATA.map(item => {
+          const active = selectedSize === item.size ? "active" : "";
+          return `<button type="button" class="size-quick-btn ${active}" data-size="${escapeHtml(item.size)}">${escapeHtml(item.size)} (${escapeHtml(item.chest)}")</button>`;
+        }).join("");
+
+        const pointerEvents = isDisabled ? "none" : "auto";
+        const opacity = isDisabled ? "0.6" : "1";
+        wrap.style.pointerEvents = pointerEvents;
+        wrap.style.opacity = opacity;
+        quickGrid.style.pointerEvents = pointerEvents;
+        quickGrid.style.opacity = opacity;
+
+        document.getElementById("selectedSizeText").textContent = selectedSize || "ยังไม่ได้เลือก";
+        document.getElementById("selectedSizeDetailText").textContent = getSizeSpecText(selectedSize);
+      }
+
+      function handleSizeSelect(sizeCode) {
+        selectedSize = sizeCode;
+        document.querySelectorAll(".size-pick-btn, .size-quick-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.size === selectedSize);
+        });
+        document.getElementById("selectedSizeText").textContent = selectedSize;
+        document.getElementById("selectedSizeDetailText").textContent = getSizeSpecText(selectedSize);
+      }
+
+      document.getElementById("sizeChartWrap").addEventListener("click", (e) => {
+        const btn = e.target.closest(".size-pick-btn");
+        if (!btn) return;
+        handleSizeSelect(btn.dataset.size);
+      });
+
+      document.getElementById("sizeQuickGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest(".size-quick-btn");
+        if (!btn) return;
+        handleSizeSelect(btn.dataset.size);
+      });
+
       function renderAll() {
         renderDeviceQuota();
         renderMemberGrid();
@@ -424,7 +515,7 @@
           btn.innerHTML = `
             <span class="member-badge ${m.locked ? "badge-done" : "badge-pending"}">${m.locked ? "ล็อกแล้ว" : "ว่าง"}</span>
             <span class="member-name">${idx + 1}. ${escapeHtml(m.name)}</span>
-            <span class="member-meta">${m.locked ? `${m.size} • #${m.number}` : "แตะเพื่อกรอก"}</span>
+            <span class="member-meta">${m.locked ? `${escapeHtml(m.size)} • #${escapeHtml(m.number)}` : "แตะเพื่อกรอก"}</span>
           `;
           btn.addEventListener("click", () => selectMember(m.id));
           grid.appendChild(btn);
@@ -446,17 +537,15 @@
 
       function fillOrderForm(m) {
         const device = getDeviceState();
-        const isMyRecord = m.deviceId && m.deviceId === device.deviceId;
-        const canSelfEdit = isMyRecord && device.editCount < 2;
+        const isMyRecord = Boolean(m.deviceId && m.deviceId === device.deviceId);
+        const canSelfEdit = m.locked && isMyRecord && device.editCount < 2;
+        const isLockedByOther = m.locked && !canSelfEdit;
 
         document.getElementById("selectedMemberLabel").textContent = m.name;
         const lockedNotice = document.getElementById("lockedNotice");
         const submitBtn = document.getElementById("submitOrderBtn");
 
         selectedSize = m.size || "";
-        document.querySelectorAll(".size-pill").forEach(p => {
-          p.classList.toggle("active", p.dataset.size === selectedSize);
-        });
 
         document.getElementById("shirtTextInput").value = m.text || "";
         if (m.number) {
@@ -469,15 +558,19 @@
         }
         updateZeroPadUI();
 
-        if (m.locked && !canSelfEdit) {
+        if (isLockedByOther) {
           lockedNotice.classList.remove("hidden");
+          document.getElementById("lockedTitleText").textContent = "ข้อมูลถูกล็อกแล้ว (ไม่สามารถแก้ไขของผู้อื่นได้)";
           document.getElementById("lockedSummaryText").textContent = `ไซส์: ${m.size} | ข้อความ: ${m.text} | เลข: ${m.number}`;
+          document.getElementById("lockedHintText").textContent = "รายการนี้ถูกบันทึกและล็อกไว้แล้ว เครื่องอื่นไม่สามารถแก้ไขได้ หากต้องการแก้กรุณาแจ้ง Admin";
           submitBtn.disabled = true;
-          submitBtn.textContent = "🔒 ล็อกแล้ว (ติดต่อ Admin เพื่อแก้ไข)";
+          submitBtn.textContent = "🔒 ล็อกแล้ว (แก้ไขของคนอื่นไม่ได้)";
           toggleFormInputs(true);
-        } else if (m.locked && canSelfEdit) {
+        } else if (canSelfEdit) {
           lockedNotice.classList.remove("hidden");
-          document.getElementById("lockedSummaryText").textContent = `คุณเคยบันทึกข้อมูลนี้ไว้ (แก้ไขได้อีก ${2 - device.editCount} ครั้ง)`;
+          document.getElementById("lockedTitleText").textContent = "รายการที่คุณบันทึกไว้";
+          document.getElementById("lockedSummaryText").textContent = `ไซส์: ${m.size} | ข้อความ: ${m.text} | เลข: ${m.number}`;
+          document.getElementById("lockedHintText").textContent = `เครื่องนี้ใช้สิทธิ์แก้ไขได้อีก ${2 - device.editCount} ครั้ง`;
           submitBtn.disabled = false;
           submitBtn.textContent = "✏️ ยืนยันการแก้ไขข้อมูล";
           toggleFormInputs(false);
@@ -487,22 +580,16 @@
           submitBtn.textContent = "✅ ยืนยันและบันทึกข้อมูล";
           toggleFormInputs(false);
         }
+
+        renderSizeChart(isLockedByOther);
       }
 
       function toggleFormInputs(disabled) {
         document.getElementById("shirtTextInput").disabled = disabled;
         document.getElementById("shirtNumberInput").disabled = disabled;
-        document.getElementById("sizeGrid").style.pointerEvents = disabled ? "none" : "auto";
-        document.getElementById("sizeGrid").style.opacity = disabled ? "0.6" : "1";
+        document.getElementById("zeroNoBtn").disabled = disabled;
+        document.getElementById("zeroYesBtn").disabled = disabled;
       }
-
-      document.querySelectorAll(".size-pill").forEach(pill => {
-        pill.addEventListener("click", () => {
-          selectedSize = pill.dataset.size;
-          document.querySelectorAll(".size-pill").forEach(p => p.classList.remove("active"));
-          pill.classList.add("active");
-        });
-      });
 
       document.getElementById("shirtNumberInput").addEventListener("input", () => {
         let val = document.getElementById("shirtNumberInput").value;
@@ -544,9 +631,13 @@
         if (!m) return;
 
         const device = getDeviceState();
-        const isMyRecord = m.deviceId && m.deviceId === device.deviceId;
+        const isMyRecord = Boolean(m.deviceId && m.deviceId === device.deviceId);
         const isEditingOwn = m.locked && isMyRecord;
 
+        if (m.locked && !isMyRecord) {
+          showToast("ไม่สามารถแก้ไขข้อมูลของผู้อื่นได้ครับ");
+          return;
+        }
         if (!m.locked && device.submitCount >= 1) {
           showToast("เครื่องนี้บันทึกข้อมูลครบ 1 ครั้งแล้วครับ");
           return;
@@ -573,10 +664,11 @@
 
         const finalNumber = (numRaw >= 1 && numRaw <= 9 && useZeroPad) ? ("0" + numRaw) : String(numRaw);
         const actionLabel = isEditingOwn ? "ยืนยันการแก้ไข" : "ยืนยันและล็อกข้อมูล";
+        const specText = getSizeSpecText(selectedSize);
 
         askConfirm(
           actionLabel,
-          `ชื่อ: <strong>${escapeHtml(m.name)}</strong><br>ไซส์: <strong>${selectedSize}</strong><br>ข้อความ: <strong>${escapeHtml(text)}</strong><br>ตัวเลข: <strong>${finalNumber}</strong><br><br><small style="color:var(--warning);">เมื่อบันทึกแล้วระบบจะล็อกข้อมูลทันที</small>`,
+          `ชื่อ: <strong>${escapeHtml(m.name)}</strong><br>ไซส์: <strong>${escapeHtml(selectedSize)}</strong> ${specText ? `(${escapeHtml(specText)})` : ""}<br>ข้อความ: <strong>${escapeHtml(text)}</strong><br>ตัวเลข: <strong>${finalNumber}</strong><br><br><small style="color:var(--warning);">เมื่อบันทึกแล้วระบบจะล็อกข้อมูลทันที</small>`,
           () => {
             const updated = members.map(item => {
               if (item.id === m.id) {
@@ -655,7 +747,7 @@
               </span>
             </div>
             <div class="admin-item-info">
-              ไซส์: <strong>${m.size || "-"}</strong> | ข้อความ: <strong>${escapeHtml(m.text || "-")}</strong> | เลข: <strong>${m.number || "-"}</strong>
+              ไซส์: <strong>${escapeHtml(m.size || "-")}</strong> | ข้อความ: <strong>${escapeHtml(m.text || "-")}</strong> | เลข: <strong>${escapeHtml(m.number || "-")}</strong>
             </div>
             <div class="admin-item-actions">
               <button type="button" class="btn btn-sm btn-primary" data-action="edit" data-id="${m.id}">✏️ แก้ไข</button>
@@ -725,7 +817,7 @@
         const newNumber = document.getElementById("editNumberInput").value.trim();
 
         document.getElementById("adminEditModal").classList.add("hidden");
-        askConfirm("ยืนยันการแก้ไขโดย Admin", `บันทึกข้อมูลใหม่ให้ <strong>${escapeHtml(m.name)}</strong>?<br>ไซส์: ${newSize || "-"} | ข้อความ: ${escapeHtml(newText || "-")} | เลข: ${newNumber || "-"}`, () => {
+        askConfirm("ยืนยันการแก้ไขโดย Admin", `บันทึกข้อมูลใหม่ให้ <strong>${escapeHtml(m.name)}</strong>?<br>ไซส์: ${escapeHtml(newSize || "-")} | ข้อความ: ${escapeHtml(newText || "-")} | เลข: ${escapeHtml(newNumber || "-")}`, () => {
           const updated = members.map(item => {
             if (item.id === editingMemberId) {
               const hasData = Boolean(newSize || newText || newNumber);
@@ -798,10 +890,10 @@
 
       function escapeHtml(str) {
         return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+          .replace(/&/g, "&")
+          .replace(/</g, "<")
+          .replace(/>/g, ">")
+          .replace(/"/g, """);
       }
 
       initTheme();
