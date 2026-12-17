@@ -403,31 +403,106 @@ body {
   background: #ffffff;
 }
 
-/* Size pills */
-.size-grid {
+/* Size Chart Table & Pills */
+.size-chart-wrap {
+  background: var(--admin-item-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 10px;
+  overflow-x: auto;
+}
+
+.size-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+  text-align: center;
+}
+
+.size-table th,
+.size-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-main);
+  white-space: nowrap;
+}
+
+body.light-mode .size-table th,
+body.light-mode .size-table td {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.size-table tbody tr:last-child th,
+.size-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.size-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+  text-align: left;
+  padding-right: 10px;
+}
+
+.size-pick-btn {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--item-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.size-pick-btn.active {
+  background: linear-gradient(135deg, var(--accent-2), #667eea);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 2px 10px rgba(79, 172, 254, 0.45);
+}
+
+.size-quick-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
+  margin-top: 10px;
 }
 
-.size-pill {
-  padding: 10px 0;
-  text-align: center;
+.size-quick-btn {
+  padding: 9px 6px;
   border-radius: 12px;
   background: var(--item-bg);
   border: 1px solid var(--glass-border);
   color: var(--text-main);
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.84rem;
   cursor: pointer;
+  text-align: center;
   transition: all 0.15s ease;
 }
 
-.size-pill.active {
+.size-quick-btn.active {
   background: linear-gradient(135deg, var(--accent-2), #667eea);
   color: #ffffff;
   border-color: transparent;
   box-shadow: 0 4px 12px rgba(79, 172, 254, 0.4);
+}
+
+.selected-size-indicator {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.selected-size-indicator strong {
+  color: var(--accent);
 }
 
 /* Zero pad toggle box */
