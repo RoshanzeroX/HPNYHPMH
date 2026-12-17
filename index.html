@@ -189,23 +189,24 @@
   <!-- Toast -->
   <div class="toast" id="toast"></div>
 
-  <!-- Firebase SDK (Compat v10 for simple single-file setup) -->
+  <!-- Firebase SDK (Compat v10) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
 
   <script>
     // =========================================================================
-    // ตั้งค่า Firebase Realtime Database (ฟรี) เพื่อซิงค์ทุกเครื่องแบบเรียลไทม์
-    // นำค่า firebaseConfig จากโปรเจกต์ Firebase ของคุณมาวางแทนที่ด้านล่าง
+    // Firebase Realtime Database Configuration (database01-a7fef)
     // =========================================================================
     const FIREBASE_CONFIG = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyBu0QH_JdwH8v5m597s4rlwi2vxvg4Hbwg",
+      authDomain: "database01-a7fef.firebaseapp.com",
+      databaseURL: "https://database01-a7fef-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "database01-a7fef",
+      storageBucket: "database01-a7fef.firebasestorage.app",
+      messagingSenderId: "894752934751",
+      appId: "1:894752934751:web:3598641e01b0cd3a9444ea",
+      measurementId: "G-7GW5QBF62K"
     };
 
     const ADMIN_USER = "roshan";
@@ -299,7 +300,10 @@
       const hasConfig = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY";
       if (hasConfig && typeof firebase !== "undefined") {
         try {
-          firebase.initializeApp(FIREBASE_CONFIG);
+          const app = firebase.initializeApp(FIREBASE_CONFIG);
+          if (typeof firebase.analytics === "function") {
+            firebase.analytics(app);
+          }
           db = firebase.database();
           useFirebase = true;
           document.getElementById("syncDot").classList.add("online");
@@ -323,7 +327,7 @@
 
       // Local Fallback
       document.getElementById("syncDot").classList.remove("online");
-      document.getElementById("syncText").textContent = "โหมดเครื่องนี้ (ยังไม่ได้ใส่คีย์ Firebase)";
+      document.getElementById("syncText").textContent = "โหมดเครื่องนี้ (ออฟไลน์)";
       const saved = localStorage.getItem(STORAGE_KEY_DATA);
       if (saved) {
         members = JSON.parse(saved);
