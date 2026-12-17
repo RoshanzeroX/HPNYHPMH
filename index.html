@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
   <title>ลงทะเบียนไซส์เสื้องานปีใหม่</title>
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <div class="bg-blobs">
@@ -15,7 +15,6 @@
   </div>
 
   <div class="app-container">
-    <!-- Header -->
     <header class="glass-card app-header">
       <div class="header-title">
         <h1>🎉 ไซส์เสื้องานปีใหม่</h1>
@@ -31,15 +30,12 @@
       </div>
     </header>
 
-    <!-- User View -->
     <main id="userView" style="display: flex; flex-direction: column; gap: 16px;">
-      <!-- Device Quota Banner -->
       <div class="quota-banner">
         <span>เครื่องนี้บันทึกแล้ว: <strong id="deviceSubmitCount">0/1</strong></span>
         <span>สิทธิ์แก้ไขคงเหลือ: <strong id="deviceEditLeft">2/2</strong></span>
       </div>
 
-      <!-- Member Selection -->
       <section class="glass-card">
         <div class="section-title">
           <span>1. เลือกชื่อของคุณ</span>
@@ -48,7 +44,6 @@
         <div class="member-grid" id="memberGrid"></div>
       </section>
 
-      <!-- Form Section -->
       <section class="glass-card hidden" id="orderFormCard">
         <div class="section-title">
           <span>2. กรอกข้อมูล: <strong id="selectedMemberLabel" style="color: var(--accent);"></strong></span>
@@ -95,7 +90,6 @@
       </section>
     </main>
 
-    <!-- Admin View -->
     <section id="adminView" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
       <div class="glass-card">
         <div class="section-title">
@@ -123,7 +117,6 @@
     </section>
   </div>
 
-  <!-- Admin Login Modal -->
   <div class="modal-overlay hidden" id="loginModal">
     <div class="modal-box">
       <div class="modal-title">🔐 เข้าสู่ระบบ Admin</div>
@@ -144,7 +137,6 @@
     </div>
   </div>
 
-  <!-- Admin Edit Modal -->
   <div class="modal-overlay hidden" id="adminEditModal">
     <div class="modal-box">
       <div class="modal-title">✏️ แก้ไขข้อมูล: <span id="editModalName" style="color: var(--accent);"></span></div>
@@ -182,7 +174,6 @@
     </div>
   </div>
 
-  <!-- Universal Confirm Modal -->
   <div class="modal-overlay hidden" id="confirmModal">
     <div class="modal-box">
       <div class="modal-title" id="confirmTitle">ยืนยันการทำรายการ</div>
@@ -194,10 +185,8 @@
     </div>
   </div>
 
-  <!-- Toast -->
   <div class="toast" id="toast"></div>
 
-  <!-- Firebase SDK (Compat v10) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
@@ -285,7 +274,7 @@
       function getDeviceState() {
         try {
           let state = JSON.parse(localStorage.getItem(STORAGE_KEY_DEVICE) || "null");
-          if (!state) {
+          if (!state || !state.deviceId) {
             state = {
               deviceId: "dev_" + Math.random().toString(36).substring(2, 11) + "_" + Date.now(),
               submitCount: 0,
@@ -349,7 +338,12 @@
         try {
           const saved = localStorage.getItem(STORAGE_KEY_DATA);
           if (saved) {
-            members = JSON.parse(saved);
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              members = parsed;
+            } else {
+              members = DEFAULT_MEMBERS.map(x => ({ ...x }));
+            }
           } else {
             members = DEFAULT_MEMBERS.map(x => ({ ...x }));
             localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(members));
@@ -380,22 +374,27 @@
 
           const ref = db.ref(DB_PATH);
           ref.on("value", (snapshot) => {
-            const val = snapshot.val();
-            if (!val) {
-              members = DEFAULT_MEMBERS.map(x => ({ ...x }));
-              ref.set(members).catch(() => {});
-            } else {
-              members = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+            try {
+              const val = snapshot.val();
+              if (!val) {
+                members = DEFAULT_MEMBERS.map(x => ({ ...x }));
+                ref.set(members).catch(() => {});
+              } else {
+                const list = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+                if (list.length > 0) {
+                  members = list;
+                }
+              }
+              document.getElementById("syncDot").classList.add("online");
+              document.getElementById("syncText").textContent = "Real-time ออนไลน์";
+              renderAll();
+            } catch (e) {
+              loadLocalFallback("โหมดเครื่องนี้ (ออฟไลน์)");
             }
-            document.getElementById("syncDot").classList.add("online");
-            document.getElementById("syncText").textContent = "Real-time ออนไลน์";
-            renderAll();
-          }, (err) => {
-            console.error("Firebase read error:", err);
-            loadLocalFallback("เชื่อมต่อ DB ไม่ได้ (ใช้ข้อมูลเครื่อง)");
+          }, () => {
+            loadLocalFallback("โหมดเครื่องนี้ (ออฟไลน์)");
           });
         } catch (err) {
-          console.error("Firebase init failed:", err);
           loadLocalFallback("โหมดเครื่องนี้ (ออฟไลน์)");
         }
       }
@@ -408,8 +407,7 @@
         renderAll();
 
         if (useFirebase && db) {
-          db.ref(DB_PATH).set(members).catch((err) => {
-            console.error("Firebase write failed:", err);
+          db.ref(DB_PATH).set(members).catch(() => {
             showToast("บันทึกในเครื่องแล้ว แต่ซิงค์ DB ไม่สำเร็จ");
           });
         }
@@ -861,7 +859,9 @@
 
       document.getElementById("resetDeviceQuotaBtn").addEventListener("click", () => {
         askConfirm("รีเซ็ทโควตาเครื่องนี้", "ต้องการล้างค่าการจำบันทึก 1 ครั้ง / แก้ไข 2 ครั้ง ของเครื่องนี้ใช่หรือไม่?", () => {
-          localStorage.removeItem(STORAGE_KEY_DEVICE);
+          try {
+            localStorage.removeItem(STORAGE_KEY_DEVICE);
+          } catch (e) {}
           renderDeviceQuota();
           showToast("รีเซ็ทโควตาเครื่องนี้แล้ว");
         });
@@ -884,11 +884,15 @@
         lines.push(`สรุปยอด: กรอกแล้ว ${countDone}/${members.length} คน`);
 
         const summaryText = lines.join("\n");
-        navigator.clipboard.writeText(summaryText).then(() => {
-          showToast("คัดลอกสรุปสำหรับส่ง LINE แล้ว! 📋");
-        }).catch(() => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summaryText).then(() => {
+            showToast("คัดลอกสรุปสำหรับส่ง LINE แล้ว! 📋");
+          }).catch(() => {
+            prompt("คัดลอกข้อความด้านล่างไปวางใน LINE:", summaryText);
+          });
+        } else {
           prompt("คัดลอกข้อความด้านล่างไปวางใน LINE:", summaryText);
-        });
+        }
       });
 
       function escapeHtml(str) {
