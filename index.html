@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
   <title>ลงทะเบียนไซส์เสื้องานปีใหม่</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div class="bg-blobs">
@@ -64,9 +64,12 @@
           <label class="form-label">ตารางไซส์เสื้อ & ตัวเลือกไซส์ (แตะเลือกได้)</label>
           <div class="size-chart-wrap" id="sizeChartWrap"></div>
           <div class="size-quick-grid" id="sizeQuickGrid"></div>
-          <div class="selected-size-indicator">
-            <span>ไซส์ที่เลือก: <strong id="selectedSizeText">ยังไม่ได้เลือก</strong></span>
-            <span id="selectedSizeDetailText" style="font-size: 0.75rem;"></span>
+          <div class="size-detail-card">
+            <div class="size-detail-top">
+              <span>ไซส์ที่เลือก: <strong id="selectedSizeText">ยังไม่ได้เลือก</strong></span>
+              <span style="font-size: 0.74rem; color: var(--text-muted);">หน่วย: นิ้ว (Inc.)</span>
+            </div>
+            <div class="size-detail-specs" id="selectedSizeDetailText">แตะที่ไซส์เพื่อดูรอบอกและความยาว</div>
           </div>
         </div>
 
@@ -150,17 +153,17 @@
           <label class="form-label">ไซส์เสื้อ</label>
           <select class="form-control" id="editSizeSelect">
             <option value="">-- ยังไม่ระบุ --</option>
-            <option value="SSS">SSS (อก 32" / ยาว 23.5")</option>
-            <option value="SS">SS (อก 34" / ยาว 24.5")</option>
-            <option value="S">S (อก 36" / ยาว 25.5")</option>
-            <option value="M">M (อก 38" / ยาว 26.5")</option>
-            <option value="L">L (อก 40" / ยาว 27.5")</option>
-            <option value="XL">XL (อก 42" / ยาว 28.5")</option>
-            <option value="2XL">2XL (อก 44" / ยาว 29.5")</option>
-            <option value="3XL">3XL (อก 46" / ยาว 30.5")</option>
-            <option value="4XL">4XL (อก 48" / ยาว 31.5")</option>
-            <option value="5XL">5XL (อก 50" / ยาว 32.5")</option>
-            <option value="6XL">6XL (อก 52" / ยาว 33.5")</option>
+            <option value="SSS">SSS (รอบอก 32" / ความยาว 23.5")</option>
+            <option value="SS">SS (รอบอก 34" / ความยาว 24.5")</option>
+            <option value="S">S (รอบอก 36" / ความยาว 25.5")</option>
+            <option value="M">M (รอบอก 38" / ความยาว 26.5")</option>
+            <option value="L">L (รอบอก 40" / ความยาว 27.5")</option>
+            <option value="XL">XL (รอบอก 42" / ความยาว 28.5")</option>
+            <option value="2XL">2XL (รอบอก 44" / ความยาว 29.5")</option>
+            <option value="3XL">3XL (รอบอก 46" / ความยาว 30.5")</option>
+            <option value="4XL">4XL (รอบอก 48" / ความยาว 31.5")</option>
+            <option value="5XL">5XL (รอบอก 50" / ความยาว 32.5")</option>
+            <option value="6XL">6XL (รอบอก 52" / ความยาว 33.5")</option>
           </select>
         </div>
         <div class="form-group">
@@ -414,7 +417,7 @@
 
       function getSizeSpecText(sizeCode) {
         const found = SIZE_CHART_DATA.find(item => item.size === sizeCode);
-        if (!found) return "";
+        if (!found) return "แตะที่ไซส์เพื่อดูรอบอกและความยาว";
         return `รอบอก ${found.chest}" • ความยาว ${found.length}"`;
       }
 
@@ -668,7 +671,7 @@
 
         askConfirm(
           actionLabel,
-          `ชื่อ: <strong>${escapeHtml(m.name)}</strong><br>ไซส์: <strong>${escapeHtml(selectedSize)}</strong> ${specText ? `(${escapeHtml(specText)})` : ""}<br>ข้อความ: <strong>${escapeHtml(text)}</strong><br>ตัวเลข: <strong>${finalNumber}</strong><br><br><small style="color:var(--warning);">เมื่อบันทึกแล้วระบบจะล็อกข้อมูลทันที</small>`,
+          `ชื่อ: <strong>${escapeHtml(m.name)}</strong><br>ไซส์: <strong>${escapeHtml(selectedSize)}</strong> (${escapeHtml(specText)})<br>ข้อความ: <strong>${escapeHtml(text)}</strong><br>ตัวเลข: <strong>${finalNumber}</strong><br><br><small style="color:var(--warning);">เมื่อบันทึกแล้วระบบจะล็อกข้อมูลทันที</small>`,
           () => {
             const updated = members.map(item => {
               if (item.id === m.id) {
