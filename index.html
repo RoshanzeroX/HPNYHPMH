@@ -198,612 +198,615 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    // =========================================================================
-    // Firebase Realtime Database Configuration (database01-a7fef)
-    // =========================================================================
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBu0QH_JdwH8v5m597s4rlwi2vxvg4Hbwg",
-      authDomain: "database01-a7fef.firebaseapp.com",
-      databaseURL: "https://database01-a7fef-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "database01-a7fef",
-      storageBucket: "database01-a7fef.firebasestorage.app",
-      messagingSenderId: "894752934751",
-      appId: "1:894752934751:web:3598641e01b0cd3a9444ea",
-      measurementId: "G-7GW5QBF62K"
-    };
+    (function () {
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyBu0QH_JdwH8v5m597s4rlwi2vxvg4Hbwg",
+        authDomain: "database01-a7fef.firebaseapp.com",
+        databaseURL: "https://database01-a7fef-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "database01-a7fef",
+        storageBucket: "database01-a7fef.firebasestorage.app",
+        messagingSenderId: "894752934751",
+        appId: "1:894752934751:web:3598641e01b0cd3a9444ea",
+        measurementId: "G-7GW5QBF62K"
+      };
 
-    const ADMIN_USER = "roshan";
-    const ADMIN_PASS = "666666";
-    const STORAGE_KEY_DATA = "ny_shirt_members_v1";
-    const STORAGE_KEY_DEVICE = "ny_shirt_device_quota_v1";
-    const STORAGE_KEY_THEME = "ny_shirt_theme_v1";
-    const DB_PATH = "newyear_shirts/members";
+      const ADMIN_USER = "roshan";
+      const ADMIN_PASS = "666666";
+      const STORAGE_KEY_DATA = "ny_shirt_members_v1";
+      const STORAGE_KEY_DEVICE = "ny_shirt_device_quota_v1";
+      const STORAGE_KEY_THEME = "ny_shirt_theme_v1";
+      const DB_PATH = "newyear_shirts/members";
 
-    const DEFAULT_MEMBERS = [
-      { id: "m1", name: "เจ้กันต์", size: "", text: "", number: "", locked: false, deviceId: "" },
-      { id: "m2", name: "แจ็ค", size: "", text: "", number: "", locked: false, deviceId: "" },
-      { id: "m3", name: "พีท", size: "", text: "", number: "", locked: false, deviceId: "" },
-      { id: "m4", name: "นน", size: "", text: "", number: "", locked: false, deviceId: "" },
-      { id: "m5", name: "พี่จอย", size: "", text: "", number: "", locked: false, deviceId: "" },
-      { id: "m6", name: "พี่บอล", size: "", text: "", number: "", locked: false, deviceId: "" },
-      { id: "m7", name: "เบส", size: "", text: "", number: "", locked: false, deviceId: "" },
-      { id: "m8", name: "พี่ป๊อก", size: "", text: "", number: "", locked: false, deviceId: "" },
-      { id: "m9", name: "อาย", size: "", text: "", number: "", locked: false, deviceId: "" },
-      { id: "m10", name: "พี่อุ้ย", size: "", text: "", number: "", locked: false, deviceId: "" }
-    ];
+      const DEFAULT_MEMBERS = [
+        { id: "m1", name: "เจ้กันต์", size: "", text: "", number: "", locked: false, deviceId: "" },
+        { id: "m2", name: "แจ็ค", size: "", text: "", number: "", locked: false, deviceId: "" },
+        { id: "m3", name: "พีท", size: "", text: "", number: "", locked: false, deviceId: "" },
+        { id: "m4", name: "นน", size: "", text: "", number: "", locked: false, deviceId: "" },
+        { id: "m5", name: "พี่จอย", size: "", text: "", number: "", locked: false, deviceId: "" },
+        { id: "m6", name: "พี่บอล", size: "", text: "", number: "", locked: false, deviceId: "" },
+        { id: "m7", name: "เบส", size: "", text: "", number: "", locked: false, deviceId: "" },
+        { id: "m8", name: "พี่ป๊อก", size: "", text: "", number: "", locked: false, deviceId: "" },
+        { id: "m9", name: "อาย", size: "", text: "", number: "", locked: false, deviceId: "" },
+        { id: "m10", name: "พี่อุ้ย", size: "", text: "", number: "", locked: false, deviceId: "" }
+      ];
 
-    let members = [];
-    let selectedId = null;
-    let selectedSize = "";
-    let useZeroPad = false;
-    let isAdmin = false;
-    let editingMemberId = null;
-    let db = null;
-    let useFirebase = false;
-    let confirmCallback = null;
+      let members = [];
+      let selectedId = null;
+      let selectedSize = "";
+      let useZeroPad = false;
+      let isAdmin = false;
+      let editingMemberId = null;
+      let db = null;
+      let useFirebase = false;
+      let confirmCallback = null;
 
-    // Theme (Dark / Light) Management
-    function applyTheme(mode) {
-      const isLight = mode === "light";
-      document.body.classList.toggle("light-mode", isLight);
-      const btn = document.getElementById("themeToggleBtn");
-      if (btn) {
-        btn.textContent = isLight ? "🌙 Dark" : "☀️ Light";
-      }
-      const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) {
-        metaTheme.setAttribute("content", isLight ? "#dbeafe" : "#0f172a");
-      }
-      try {
-        localStorage.setItem(STORAGE_KEY_THEME, isLight ? "light" : "dark");
-      } catch (e) {}
-    }
-
-    function initTheme() {
-      let savedMode = "dark";
-      try {
-        savedMode = localStorage.getItem(STORAGE_KEY_THEME) || "dark";
-      } catch (e) {}
-      applyTheme(savedMode);
-
-      document.getElementById("themeToggleBtn").addEventListener("click", () => {
-        const nextMode = document.body.classList.contains("light-mode") ? "dark" : "light";
-        applyTheme(nextMode);
-      });
-    }
-
-    function getDeviceState() {
-      try {
-        let state = JSON.parse(localStorage.getItem(STORAGE_KEY_DEVICE) || "null");
-        if (!state) {
-          state = {
-            deviceId: "dev_" + Math.random().toString(36).substring(2, 11) + "_" + Date.now(),
-            submitCount: 0,
-            editCount: 0,
-            memberId: null
-          };
-          localStorage.setItem(STORAGE_KEY_DEVICE, JSON.stringify(state));
-        }
-        return state;
-      } catch (e) {
-        return { deviceId: "dev_fallback", submitCount: 0, editCount: 0, memberId: null };
-      }
-    }
-
-    function saveDeviceState(state) {
-      try {
-        localStorage.setItem(STORAGE_KEY_DEVICE, JSON.stringify(state));
-      } catch (e) {}
-      renderDeviceQuota();
-    }
-
-    function renderDeviceQuota() {
-      const state = getDeviceState();
-      document.getElementById("deviceSubmitCount").textContent = `${state.submitCount}/1`;
-      const editLeft = Math.max(0, 2 - state.editCount);
-      document.getElementById("deviceEditLeft").textContent = `${editLeft}/2`;
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2600);
-    }
-
-    function askConfirm(title, message, onConfirm) {
-      document.getElementById("confirmTitle").textContent = title;
-      document.getElementById("confirmMessage").innerHTML = message;
-      confirmCallback = onConfirm;
-      document.getElementById("confirmModal").classList.remove("hidden");
-    }
-
-    document.getElementById("confirmCancelBtn").addEventListener("click", () => {
-      document.getElementById("confirmModal").classList.add("hidden");
-      confirmCallback = null;
-    });
-
-    document.getElementById("confirmOkBtn").addEventListener("click", () => {
-      document.getElementById("confirmModal").classList.add("hidden");
-      if (typeof confirmCallback === "function") {
-        const cb = confirmCallback;
-        confirmCallback = null;
-        cb();
-      }
-    });
-
-    function loadLocalFallback(statusMsg) {
-      useFirebase = false;
-      document.getElementById("syncDot").classList.remove("online");
-      document.getElementById("syncText").textContent = statusMsg || "โหมดเครื่องนี้ (ออฟไลน์)";
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY_DATA);
-        if (saved) {
-          members = JSON.parse(saved);
-        } else {
-          members = DEFAULT_MEMBERS.map(x => ({ ...x }));
-          localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(members));
-        }
-      } catch (e) {
-        members = DEFAULT_MEMBERS.map(x => ({ ...x }));
-      }
-      renderAll();
-    }
-
-    function initDatabase() {
-      members = DEFAULT_MEMBERS.map(x => ({ ...x }));
-      renderAll();
-
-      const hasConfig = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY";
-      if (!hasConfig || typeof firebase === "undefined") {
-        loadLocalFallback("โหมดเครื่องนี้ (ออฟไลน์)");
-        return;
+      function applyTheme(mode) {
+        const isLight = mode === "light";
+        document.body.classList.toggle("light-mode", isLight);
+        const btn = document.getElementById("themeToggleBtn");
+        if (btn) btn.textContent = isLight ? "🌙 Dark" : "☀️ Light";
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute("content", isLight ? "#dbeafe" : "#0f172a");
+        try {
+          localStorage.setItem(STORAGE_KEY_THEME, isLight ? "light" : "dark");
+        } catch (e) {}
       }
 
-      try {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(FIREBASE_CONFIG);
-        }
-        db = firebase.database();
-        useFirebase = true;
-        document.getElementById("syncText").textContent = "กำลังซิงค์ข้อมูล...";
+      function initTheme() {
+        let savedMode = "dark";
+        try {
+          savedMode = localStorage.getItem(STORAGE_KEY_THEME) || "dark";
+        } catch (e) {}
+        applyTheme(savedMode);
+        document.getElementById("themeToggleBtn").addEventListener("click", () => {
+          const nextMode = document.body.classList.contains("light-mode") ? "dark" : "light";
+          applyTheme(nextMode);
+        });
+      }
 
-        const ref = db.ref(DB_PATH);
-        ref.on("value", (snapshot) => {
-          const val = snapshot.val();
-          if (!val) {
-            members = DEFAULT_MEMBERS.map(x => ({ ...x }));
-            ref.set(members).catch(() => {});
-          } else {
-            members = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+      function getDeviceState() {
+        try {
+          let state = JSON.parse(localStorage.getItem(STORAGE_KEY_DEVICE) || "null");
+          if (!state) {
+            state = {
+              deviceId: "dev_" + Math.random().toString(36).substring(2, 11) + "_" + Date.now(),
+              submitCount: 0,
+              editCount: 0,
+              memberId: null
+            };
+            localStorage.setItem(STORAGE_KEY_DEVICE, JSON.stringify(state));
           }
-          document.getElementById("syncDot").classList.add("online");
-          document.getElementById("syncText").textContent = "Real-time ออนไลน์";
-          renderAll();
-        }, (err) => {
-          console.error("Firebase read error:", err);
-          loadLocalFallback("เชื่อมต่อ DB ไม่ได้ (ใช้ข้อมูลเครื่อง)");
-        });
-      } catch (err) {
-        console.error("Firebase init failed:", err);
-        loadLocalFallback("โหมดเครื่องนี้ (ออฟไลน์)");
-      }
-    }
-
-    function persistMembers(newList) {
-      members = newList;
-      try {
-        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(members));
-      } catch (e) {}
-      renderAll();
-
-      if (useFirebase && db) {
-        db.ref(DB_PATH).set(members).catch((err) => {
-          console.error("Firebase write failed:", err);
-          showToast("บันทึกในเครื่องแล้ว แต่ซิงค์ DB ไม่สำเร็จ");
-        });
-      }
-    }
-
-    function renderAll() {
-      renderDeviceQuota();
-      renderMemberGrid();
-      if (isAdmin) renderAdminList();
-      if (selectedId) {
-        const m = members.find(x => x.id === selectedId);
-        if (m) fillOrderForm(m);
-        else {
-          selectedId = null;
-          document.getElementById("orderFormCard").classList.add("hidden");
+          return state;
+        } catch (e) {
+          return { deviceId: "dev_fallback", submitCount: 0, editCount: 0, memberId: null };
         }
       }
-    }
 
-    function renderMemberGrid() {
-      const grid = document.getElementById("memberGrid");
-      grid.innerHTML = "";
-      let doneCount = 0;
+      function saveDeviceState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY_DEVICE, JSON.stringify(state));
+        } catch (e) {}
+        renderDeviceQuota();
+      }
 
-      members.forEach((m, idx) => {
-        if (m.locked) doneCount++;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "member-btn" + (m.locked ? " locked" : "") + (selectedId === m.id ? " selected" : "");
-        btn.innerHTML = `
-          <span class="member-badge ${m.locked ? "badge-done" : "badge-pending"}">${m.locked ? "ล็อกแล้ว" : "ว่าง"}</span>
-          <span class="member-name">${idx + 1}. ${escapeHtml(m.name)}</span>
-          <span class="member-meta">${m.locked ? `${m.size} • #${m.number}` : "แตะเพื่อกรอก"}</span>
-        `;
-        btn.addEventListener("click", () => selectMember(m.id));
-        grid.appendChild(btn);
+      function renderDeviceQuota() {
+        const state = getDeviceState();
+        document.getElementById("deviceSubmitCount").textContent = `${state.submitCount}/1`;
+        const editLeft = Math.max(0, 2 - state.editCount);
+        document.getElementById("deviceEditLeft").textContent = `${editLeft}/2`;
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2600);
+      }
+
+      function askConfirm(title, message, onConfirm) {
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmMessage").innerHTML = message;
+        confirmCallback = onConfirm;
+        document.getElementById("confirmModal").classList.remove("hidden");
+      }
+
+      document.getElementById("confirmCancelBtn").addEventListener("click", () => {
+        document.getElementById("confirmModal").classList.add("hidden");
+        confirmCallback = null;
       });
 
-      document.getElementById("progressText").textContent = `${doneCount}/${members.length} คน`;
-    }
-
-    function selectMember(id) {
-      selectedId = id;
-      const m = members.find(x => x.id === id);
-      if (!m) return;
-      renderMemberGrid();
-      fillOrderForm(m);
-      const card = document.getElementById("orderFormCard");
-      card.classList.remove("hidden");
-      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function fillOrderForm(m) {
-      const device = getDeviceState();
-      const isMyRecord = m.deviceId && m.deviceId === device.deviceId;
-      const canSelfEdit = isMyRecord && device.editCount < 2;
-
-      document.getElementById("selectedMemberLabel").textContent = m.name;
-      const lockedNotice = document.getElementById("lockedNotice");
-      const submitBtn = document.getElementById("submitOrderBtn");
-
-      selectedSize = m.size || "";
-      document.querySelectorAll(".size-pill").forEach(p => {
-        p.classList.toggle("active", p.dataset.size === selectedSize);
+      document.getElementById("confirmOkBtn").addEventListener("click", () => {
+        document.getElementById("confirmModal").classList.add("hidden");
+        if (typeof confirmCallback === "function") {
+          const cb = confirmCallback;
+          confirmCallback = null;
+          cb();
+        }
       });
 
-      document.getElementById("shirtTextInput").value = m.text || "";
-      if (m.number) {
-        const numVal = parseInt(m.number, 10);
-        document.getElementById("shirtNumberInput").value = isNaN(numVal) ? "" : numVal;
-        useZeroPad = (String(m.number).length === 2 && String(m.number).startsWith("0"));
-      } else {
-        document.getElementById("shirtNumberInput").value = "";
+      function loadLocalFallback(statusMsg) {
+        useFirebase = false;
+        document.getElementById("syncDot").classList.remove("online");
+        document.getElementById("syncText").textContent = statusMsg || "โหมดเครื่องนี้ (ออฟไลน์)";
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY_DATA);
+          if (saved) {
+            members = JSON.parse(saved);
+          } else {
+            members = DEFAULT_MEMBERS.map(x => ({ ...x }));
+            localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(members));
+          }
+        } catch (e) {
+          members = DEFAULT_MEMBERS.map(x => ({ ...x }));
+        }
+        renderAll();
+      }
+
+      function initDatabase() {
+        members = DEFAULT_MEMBERS.map(x => ({ ...x }));
+        renderAll();
+
+        const hasConfig = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY";
+        if (!hasConfig || typeof firebase === "undefined") {
+          loadLocalFallback("โหมดเครื่องนี้ (ออฟไลน์)");
+          return;
+        }
+
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          db = firebase.database();
+          useFirebase = true;
+          document.getElementById("syncText").textContent = "กำลังซิงค์ข้อมูล...";
+
+          const ref = db.ref(DB_PATH);
+          ref.on("value", (snapshot) => {
+            const val = snapshot.val();
+            if (!val) {
+              members = DEFAULT_MEMBERS.map(x => ({ ...x }));
+              ref.set(members).catch(() => {});
+            } else {
+              members = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+            }
+            document.getElementById("syncDot").classList.add("online");
+            document.getElementById("syncText").textContent = "Real-time ออนไลน์";
+            renderAll();
+          }, (err) => {
+            console.error("Firebase read error:", err);
+            loadLocalFallback("เชื่อมต่อ DB ไม่ได้ (ใช้ข้อมูลเครื่อง)");
+          });
+        } catch (err) {
+          console.error("Firebase init failed:", err);
+          loadLocalFallback("โหมดเครื่องนี้ (ออฟไลน์)");
+        }
+      }
+
+      function persistMembers(newList) {
+        members = newList;
+        try {
+          localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(members));
+        } catch (e) {}
+        renderAll();
+
+        if (useFirebase && db) {
+          db.ref(DB_PATH).set(members).catch((err) => {
+            console.error("Firebase write failed:", err);
+            showToast("บันทึกในเครื่องแล้ว แต่ซิงค์ DB ไม่สำเร็จ");
+          });
+        }
+      }
+
+      function renderAll() {
+        renderDeviceQuota();
+        renderMemberGrid();
+        if (isAdmin) renderAdminList();
+        if (selectedId) {
+          const m = members.find(x => x.id === selectedId);
+          if (m) fillOrderForm(m);
+          else {
+            selectedId = null;
+            document.getElementById("orderFormCard").classList.add("hidden");
+          }
+        }
+      }
+
+      function renderMemberGrid() {
+        const grid = document.getElementById("memberGrid");
+        grid.innerHTML = "";
+        let doneCount = 0;
+
+        members.forEach((m, idx) => {
+          if (m.locked) doneCount++;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "member-btn" + (m.locked ? " locked" : "") + (selectedId === m.id ? " selected" : "");
+          btn.innerHTML = `
+            <span class="member-badge ${m.locked ? "badge-done" : "badge-pending"}">${m.locked ? "ล็อกแล้ว" : "ว่าง"}</span>
+            <span class="member-name">${idx + 1}. ${escapeHtml(m.name)}</span>
+            <span class="member-meta">${m.locked ? `${m.size} • #${m.number}` : "แตะเพื่อกรอก"}</span>
+          `;
+          btn.addEventListener("click", () => selectMember(m.id));
+          grid.appendChild(btn);
+        });
+
+        document.getElementById("progressText").textContent = `${doneCount}/${members.length} คน`;
+      }
+
+      function selectMember(id) {
+        selectedId = id;
+        const m = members.find(x => x.id === id);
+        if (!m) return;
+        renderMemberGrid();
+        fillOrderForm(m);
+        const card = document.getElementById("orderFormCard");
+        card.classList.remove("hidden");
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function fillOrderForm(m) {
+        const device = getDeviceState();
+        const isMyRecord = m.deviceId && m.deviceId === device.deviceId;
+        const canSelfEdit = isMyRecord && device.editCount < 2;
+
+        document.getElementById("selectedMemberLabel").textContent = m.name;
+        const lockedNotice = document.getElementById("lockedNotice");
+        const submitBtn = document.getElementById("submitOrderBtn");
+
+        selectedSize = m.size || "";
+        document.querySelectorAll(".size-pill").forEach(p => {
+          p.classList.toggle("active", p.dataset.size === selectedSize);
+        });
+
+        document.getElementById("shirtTextInput").value = m.text || "";
+        if (m.number) {
+          const numVal = parseInt(m.number, 10);
+          document.getElementById("shirtNumberInput").value = isNaN(numVal) ? "" : numVal;
+          useZeroPad = (String(m.number).length === 2 && String(m.number).startsWith("0"));
+        } else {
+          document.getElementById("shirtNumberInput").value = "";
+          useZeroPad = false;
+        }
+        updateZeroPadUI();
+
+        if (m.locked && !canSelfEdit) {
+          lockedNotice.classList.remove("hidden");
+          document.getElementById("lockedSummaryText").textContent = `ไซส์: ${m.size} | ข้อความ: ${m.text} | เลข: ${m.number}`;
+          submitBtn.disabled = true;
+          submitBtn.textContent = "🔒 ล็อกแล้ว (ติดต่อ Admin เพื่อแก้ไข)";
+          toggleFormInputs(true);
+        } else if (m.locked && canSelfEdit) {
+          lockedNotice.classList.remove("hidden");
+          document.getElementById("lockedSummaryText").textContent = `คุณเคยบันทึกข้อมูลนี้ไว้ (แก้ไขได้อีก ${2 - device.editCount} ครั้ง)`;
+          submitBtn.disabled = false;
+          submitBtn.textContent = "✏️ ยืนยันการแก้ไขข้อมูล";
+          toggleFormInputs(false);
+        } else {
+          lockedNotice.classList.add("hidden");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "✅ ยืนยันและบันทึกข้อมูล";
+          toggleFormInputs(false);
+        }
+      }
+
+      function toggleFormInputs(disabled) {
+        document.getElementById("shirtTextInput").disabled = disabled;
+        document.getElementById("shirtNumberInput").disabled = disabled;
+        document.getElementById("sizeGrid").style.pointerEvents = disabled ? "none" : "auto";
+        document.getElementById("sizeGrid").style.opacity = disabled ? "0.6" : "1";
+      }
+
+      document.querySelectorAll(".size-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          selectedSize = pill.dataset.size;
+          document.querySelectorAll(".size-pill").forEach(p => p.classList.remove("active"));
+          pill.classList.add("active");
+        });
+      });
+
+      document.getElementById("shirtNumberInput").addEventListener("input", () => {
+        let val = document.getElementById("shirtNumberInput").value;
+        if (val.length > 2) {
+          val = val.slice(0, 2);
+          document.getElementById("shirtNumberInput").value = val;
+        }
+        updateZeroPadUI();
+      });
+
+      function updateZeroPadUI() {
+        const raw = document.getElementById("shirtNumberInput").value.trim();
+        const num = parseInt(raw, 10);
+        const box = document.getElementById("zeroPadBox");
+
+        if (!isNaN(num) && num >= 1 && num <= 9) {
+          box.classList.add("show");
+          document.getElementById("previewNoZero").textContent = String(num);
+          document.getElementById("previewWithZero").textContent = "0" + num;
+          document.getElementById("zeroNoBtn").classList.toggle("active", !useZeroPad);
+          document.getElementById("zeroYesBtn").classList.toggle("active", useZeroPad);
+        } else {
+          box.classList.remove("show");
+        }
+      }
+
+      document.getElementById("zeroNoBtn").addEventListener("click", () => {
         useZeroPad = false;
-      }
-      updateZeroPadUI();
-
-      if (m.locked && !canSelfEdit) {
-        lockedNotice.classList.remove("hidden");
-        document.getElementById("lockedSummaryText").textContent = `ไซส์: ${m.size} | ข้อความ: ${m.text} | เลข: ${m.number}`;
-        submitBtn.disabled = true;
-        submitBtn.textContent = "🔒 ล็อกแล้ว (ติดต่อ Admin เพื่อแก้ไข)";
-        toggleFormInputs(true);
-      } else if (m.locked && canSelfEdit) {
-        lockedNotice.classList.remove("hidden");
-        document.getElementById("lockedSummaryText").textContent = `คุณเคยบันทึกข้อมูลนี้ไว้ (แก้ไขได้อีก ${2 - device.editCount} ครั้ง)`;
-        submitBtn.disabled = false;
-        submitBtn.textContent = "✏️ ยืนยันการแก้ไขข้อมูล";
-        toggleFormInputs(false);
-      } else {
-        lockedNotice.classList.add("hidden");
-        submitBtn.disabled = false;
-        submitBtn.textContent = "✅ ยืนยันและบันทึกข้อมูล";
-        toggleFormInputs(false);
-      }
-    }
-
-    function toggleFormInputs(disabled) {
-      document.getElementById("shirtTextInput").disabled = disabled;
-      document.getElementById("shirtNumberInput").disabled = disabled;
-      document.getElementById("sizeGrid").style.pointerEvents = disabled ? "none" : "auto";
-      document.getElementById("sizeGrid").style.opacity = disabled ? "0.6" : "1";
-    }
-
-    document.querySelectorAll(".size-pill").forEach(pill => {
-      pill.addEventListener("click", () => {
-        selectedSize = pill.dataset.size;
-        document.querySelectorAll(".size-pill").forEach(p => p.classList.remove("active"));
-        pill.classList.add("active");
+        updateZeroPadUI();
       });
-    });
+      document.getElementById("zeroYesBtn").addEventListener("click", () => {
+        useZeroPad = true;
+        updateZeroPadUI();
+      });
 
-    document.getElementById("shirtNumberInput").addEventListener("input", () => {
-      let val = document.getElementById("shirtNumberInput").value;
-      if (val.length > 2) {
-        val = val.slice(0, 2);
-        document.getElementById("shirtNumberInput").value = val;
+      document.getElementById("submitOrderBtn").addEventListener("click", () => {
+        if (!selectedId) return;
+        const m = members.find(x => x.id === selectedId);
+        if (!m) return;
+
+        const device = getDeviceState();
+        const isMyRecord = m.deviceId && m.deviceId === device.deviceId;
+        const isEditingOwn = m.locked && isMyRecord;
+
+        if (!m.locked && device.submitCount >= 1) {
+          showToast("เครื่องนี้บันทึกข้อมูลครบ 1 ครั้งแล้วครับ");
+          return;
+        }
+        if (isEditingOwn && device.editCount >= 2) {
+          showToast("เครื่องนี้ใช้สิทธิ์แก้ไขครบ 2 ครั้งแล้วครับ");
+          return;
+        }
+
+        if (!selectedSize) {
+          showToast("กรุณาเลือกไซส์เสื้อ");
+          return;
+        }
+        const text = document.getElementById("shirtTextInput").value.trim();
+        if (!text) {
+          showToast("กรุณากรอกข้อความบนเสื้อ");
+          return;
+        }
+        const numRaw = parseInt(document.getElementById("shirtNumberInput").value, 10);
+        if (isNaN(numRaw) || numRaw < 1 || numRaw > 99) {
+          showToast("กรุณาระบุตัวเลขตั้งแต่ 1 ถึง 99");
+          return;
+        }
+
+        const finalNumber = (numRaw >= 1 && numRaw <= 9 && useZeroPad) ? ("0" + numRaw) : String(numRaw);
+        const actionLabel = isEditingOwn ? "ยืนยันการแก้ไข" : "ยืนยันและล็อกข้อมูล";
+
+        askConfirm(
+          actionLabel,
+          `ชื่อ: <strong>${escapeHtml(m.name)}</strong><br>ไซส์: <strong>${selectedSize}</strong><br>ข้อความ: <strong>${escapeHtml(text)}</strong><br>ตัวเลข: <strong>${finalNumber}</strong><br><br><small style="color:var(--warning);">เมื่อบันทึกแล้วระบบจะล็อกข้อมูลทันที</small>`,
+          () => {
+            const updated = members.map(item => {
+              if (item.id === m.id) {
+                return { ...item, size: selectedSize, text, number: finalNumber, locked: true, deviceId: device.deviceId };
+              }
+              return item;
+            });
+
+            if (isEditingOwn) {
+              device.editCount += 1;
+            } else {
+              device.submitCount += 1;
+              device.memberId = m.id;
+            }
+            saveDeviceState(device);
+            persistMembers(updated);
+            showToast("บันทึกข้อมูลเรียบร้อยแล้ว 🎉");
+          }
+        );
+      });
+
+      document.getElementById("openAdminBtn").addEventListener("click", () => {
+        if (isAdmin) {
+          showAdminView();
+        } else {
+          document.getElementById("adminUser").value = "";
+          document.getElementById("adminPass").value = "";
+          document.getElementById("loginModal").classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("cancelLoginBtn").addEventListener("click", () => {
+        document.getElementById("loginModal").classList.add("hidden");
+      });
+
+      document.getElementById("confirmLoginBtn").addEventListener("click", () => {
+        const u = document.getElementById("adminUser").value.trim();
+        const p = document.getElementById("adminPass").value.trim();
+        if (u === ADMIN_USER && p === ADMIN_PASS) {
+          document.getElementById("loginModal").classList.add("hidden");
+          isAdmin = true;
+          showAdminView();
+          showToast("เข้าสู่ระบบ Admin สำเร็จ");
+        } else {
+          showToast("Username หรือ Password ไม่ถูกต้อง");
+        }
+      });
+
+      document.getElementById("logoutAdminBtn").addEventListener("click", () => {
+        askConfirm("ออกจากระบบ", "ต้องการออกจากหน้า Admin ใช่หรือไม่?", () => {
+          isAdmin = false;
+          document.getElementById("adminView").classList.add("hidden");
+          document.getElementById("userView").classList.remove("hidden");
+        });
+      });
+
+      function showAdminView() {
+        document.getElementById("userView").classList.add("hidden");
+        document.getElementById("adminView").classList.remove("hidden");
+        renderAdminList();
       }
-      updateZeroPadUI();
-    });
 
-    function updateZeroPadUI() {
-      const raw = document.getElementById("shirtNumberInput").value.trim();
-      const num = parseInt(raw, 10);
-      const box = document.getElementById("zeroPadBox");
+      function renderAdminList() {
+        const list = document.getElementById("adminList");
+        list.innerHTML = "";
+        document.getElementById("adminCountText").textContent = `ทั้งหมด ${members.length} คน`;
 
-      if (!isNaN(num) && num >= 1 && num <= 9) {
-        box.classList.add("show");
-        document.getElementById("previewNoZero").textContent = String(num);
-        document.getElementById("previewWithZero").textContent = "0" + num;
-        document.getElementById("zeroNoBtn").classList.toggle("active", !useZeroPad);
-        document.getElementById("zeroYesBtn").classList.toggle("active", useZeroPad);
-      } else {
-        box.classList.remove("show");
-      }
-    }
-
-    document.getElementById("zeroNoBtn").addEventListener("click", () => {
-      useZeroPad = false;
-      updateZeroPadUI();
-    });
-    document.getElementById("zeroYesBtn").addEventListener("click", () => {
-      useZeroPad = true;
-      updateZeroPadUI();
-    });
-
-    document.getElementById("submitOrderBtn").addEventListener("click", () => {
-      if (!selectedId) return;
-      const m = members.find(x => x.id === selectedId);
-      if (!m) return;
-
-      const device = getDeviceState();
-      const isMyRecord = m.deviceId && m.deviceId === device.deviceId;
-      const isEditingOwn = m.locked && isMyRecord;
-
-      if (!m.locked && device.submitCount >= 1) {
-        showToast("เครื่องนี้บันทึกข้อมูลครบ 1 ครั้งแล้วครับ");
-        return;
-      }
-      if (isEditingOwn && device.editCount >= 2) {
-        showToast("เครื่องนี้ใช้สิทธิ์แก้ไขครบ 2 ครั้งแล้วครับ");
-        return;
+        members.forEach((m, idx) => {
+          const div = document.createElement("div");
+          div.className = "admin-item";
+          div.innerHTML = `
+            <div class="admin-item-top">
+              <strong>${idx + 1}. ${escapeHtml(m.name)}</strong>
+              <span class="member-badge ${m.locked ? "badge-done" : "badge-pending"}" style="position:static;">
+                ${m.locked ? "กรอกแล้ว/ล็อก" : "ยังไม่กรอก"}
+              </span>
+            </div>
+            <div class="admin-item-info">
+              ไซส์: <strong>${m.size || "-"}</strong> | ข้อความ: <strong>${escapeHtml(m.text || "-")}</strong> | เลข: <strong>${m.number || "-"}</strong>
+            </div>
+            <div class="admin-item-actions">
+              <button type="button" class="btn btn-sm btn-primary" data-action="edit" data-id="${m.id}">✏️ แก้ไข</button>
+              <button type="button" class="btn btn-sm btn-warning" data-action="reset" data-id="${m.id}">🔄 รีเซ็ท</button>
+              <button type="button" class="btn btn-sm btn-danger" data-action="delete" data-id="${m.id}">🗑️ ลบ</button>
+            </div>
+          `;
+          list.appendChild(div);
+        });
       }
 
-      if (!selectedSize) {
-        showToast("กรุณาเลือกไซส์เสื้อ");
-        return;
-      }
-      const text = document.getElementById("shirtTextInput").value.trim();
-      if (!text) {
-        showToast("กรุณากรอกข้อความบนเสื้อ");
-        return;
-      }
-      const numRaw = parseInt(document.getElementById("shirtNumberInput").value, 10);
-      if (isNaN(numRaw) || numRaw < 1 || numRaw > 99) {
-        showToast("กรุณาระบุตัวเลขตั้งแต่ 1 ถึง 99");
-        return;
+      document.getElementById("adminList").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        if (action === "edit") openAdminEdit(id);
+        else if (action === "reset") confirmResetMember(id);
+        else if (action === "delete") confirmDeleteMember(id);
+      });
+
+      document.getElementById("addMemberBtn").addEventListener("click", () => {
+        const name = document.getElementById("newMemberInput").value.trim();
+        if (!name) {
+          showToast("กรุณาพิมพ์ชื่อที่ต้องการเพิ่ม");
+          return;
+        }
+        askConfirm("เพิ่มรายชื่อใหม่", `ต้องการเพิ่ม <strong>${escapeHtml(name)}</strong> ใช่หรือไม่?`, () => {
+          const newItem = {
+            id: "m_" + Date.now(),
+            name,
+            size: "",
+            text: "",
+            number: "",
+            locked: false,
+            deviceId: ""
+          };
+          document.getElementById("newMemberInput").value = "";
+          persistMembers([...members, newItem]);
+          showToast(`เพิ่ม "${name}" เรียบร้อย`);
+        });
+      });
+
+      function openAdminEdit(id) {
+        const m = members.find(x => x.id === id);
+        if (!m) return;
+        editingMemberId = id;
+        document.getElementById("editModalName").textContent = m.name;
+        document.getElementById("editSizeSelect").value = m.size || "";
+        document.getElementById("editTextInput").value = m.text || "";
+        document.getElementById("editNumberInput").value = m.number || "";
+        document.getElementById("adminEditModal").classList.remove("hidden");
       }
 
-      const finalNumber = (numRaw >= 1 && numRaw <= 9 && useZeroPad) ? ("0" + numRaw) : String(numRaw);
-      const actionLabel = isEditingOwn ? "ยืนยันการแก้ไข" : "ยืนยันและล็อกข้อมูล";
+      document.getElementById("cancelEditBtn").addEventListener("click", () => {
+        document.getElementById("adminEditModal").classList.add("hidden");
+        editingMemberId = null;
+      });
 
-      askConfirm(
-        actionLabel,
-        `ชื่อ: <strong>${escapeHtml(m.name)}</strong><br>ไซส์: <strong>${selectedSize}</strong><br>ข้อความ: <strong>${escapeHtml(text)}</strong><br>ตัวเลข: <strong>${finalNumber}</strong><br><br><small style="color:var(--warning);">เมื่อบันทึกแล้วระบบจะล็อกข้อมูลทันที</small>`,
-        () => {
+      document.getElementById("saveEditBtn").addEventListener("click", () => {
+        if (!editingMemberId) return;
+        const m = members.find(x => x.id === editingMemberId);
+        if (!m) return;
+
+        const newSize = document.getElementById("editSizeSelect").value;
+        const newText = document.getElementById("editTextInput").value.trim();
+        const newNumber = document.getElementById("editNumberInput").value.trim();
+
+        document.getElementById("adminEditModal").classList.add("hidden");
+        askConfirm("ยืนยันการแก้ไขโดย Admin", `บันทึกข้อมูลใหม่ให้ <strong>${escapeHtml(m.name)}</strong>?<br>ไซส์: ${newSize || "-"} | ข้อความ: ${escapeHtml(newText || "-")} | เลข: ${newNumber || "-"}`, () => {
           const updated = members.map(item => {
-            if (item.id === m.id) {
-              return { ...item, size: selectedSize, text, number: finalNumber, locked: true, deviceId: device.deviceId };
+            if (item.id === editingMemberId) {
+              const hasData = Boolean(newSize || newText || newNumber);
+              return { ...item, size: newSize, text: newText, number: newNumber, locked: hasData };
             }
             return item;
           });
-
-          if (isEditingOwn) {
-            device.editCount += 1;
-          } else {
-            device.submitCount += 1;
-            device.memberId = m.id;
-          }
-          saveDeviceState(device);
           persistMembers(updated);
-          showToast("บันทึกข้อมูลเรียบร้อยแล้ว 🎉");
-        }
-      );
-    });
-
-    document.getElementById("openAdminBtn").addEventListener("click", () => {
-      if (isAdmin) {
-        showAdminView();
-      } else {
-        document.getElementById("adminUser").value = "";
-        document.getElementById("adminPass").value = "";
-        document.getElementById("loginModal").classList.remove("hidden");
-      }
-    });
-
-    document.getElementById("cancelLoginBtn").addEventListener("click", () => {
-      document.getElementById("loginModal").classList.add("hidden");
-    });
-
-    document.getElementById("confirmLoginBtn").addEventListener("click", () => {
-      const u = document.getElementById("adminUser").value.trim();
-      const p = document.getElementById("adminPass").value.trim();
-      if (u === ADMIN_USER && p === ADMIN_PASS) {
-        document.getElementById("loginModal").classList.add("hidden");
-        isAdmin = true;
-        showAdminView();
-        showToast("เข้าสู่ระบบ Admin สำเร็จ");
-      } else {
-        showToast("Username หรือ Password ไม่ถูกต้อง");
-      }
-    });
-
-    document.getElementById("logoutAdminBtn").addEventListener("click", () => {
-      askConfirm("ออกจากระบบ", "ต้องการออกจากหน้า Admin ใช่หรือไม่?", () => {
-        isAdmin = false;
-        document.getElementById("adminView").classList.add("hidden");
-        document.getElementById("userView").classList.remove("hidden");
-      });
-    });
-
-    function showAdminView() {
-      document.getElementById("userView").classList.add("hidden");
-      document.getElementById("adminView").classList.remove("hidden");
-      renderAdminList();
-    }
-
-    function renderAdminList() {
-      const list = document.getElementById("adminList");
-      list.innerHTML = "";
-      document.getElementById("adminCountText").textContent = `ทั้งหมด ${members.length} คน`;
-
-      members.forEach((m, idx) => {
-        const div = document.createElement("div");
-        div.className = "admin-item";
-        div.innerHTML = `
-          <div class="admin-item-top">
-            <strong>${idx + 1}. ${escapeHtml(m.name)}</strong>
-            <span class="member-badge ${m.locked ? "badge-done" : "badge-pending"}" style="position:static;">
-              ${m.locked ? "กรอกแล้ว/ล็อก" : "ยังไม่กรอก"}
-            </span>
-          </div>
-          <div class="admin-item-info">
-            ไซส์: <strong>${m.size || "-"}</strong> | ข้อความ: <strong>${escapeHtml(m.text || "-")}</strong> | เลข: <strong>${m.number || "-"}</strong>
-          </div>
-          <div class="admin-item-actions">
-            <button type="button" class="btn btn-sm btn-primary" onclick="openAdminEdit('${m.id}')">✏️ แก้ไข</button>
-            <button type="button" class="btn btn-sm btn-warning" onclick="confirmResetMember('${m.id}')">🔄 รีเซ็ท</button>
-            <button type="button" class="btn btn-sm btn-danger" onclick="confirmDeleteMember('${m.id}')">🗑️ ลบ</button>
-          </div>
-        `;
-        list.appendChild(div);
-      });
-    }
-
-    document.getElementById("addMemberBtn").addEventListener("click", () => {
-      const name = document.getElementById("newMemberInput").value.trim();
-      if (!name) {
-        showToast("กรุณาพิมพ์ชื่อที่ต้องการเพิ่ม");
-        return;
-      }
-      askConfirm("เพิ่มรายชื่อใหม่", `ต้องการเพิ่ม <strong>${escapeHtml(name)}</strong> ใช่หรือไม่?`, () => {
-        const newItem = {
-          id: "m_" + Date.now(),
-          name,
-          size: "",
-          text: "",
-          number: "",
-          locked: false,
-          deviceId: ""
-        };
-        document.getElementById("newMemberInput").value = "";
-        persistMembers([...members, newItem]);
-        showToast(`เพิ่ม "${name}" เรียบร้อย`);
-      });
-    });
-
-    window.openAdminEdit = function(id) {
-      const m = members.find(x => x.id === id);
-      if (!m) return;
-      editingMemberId = id;
-      document.getElementById("editModalName").textContent = m.name;
-      document.getElementById("editSizeSelect").value = m.size || "";
-      document.getElementById("editTextInput").value = m.text || "";
-      document.getElementById("editNumberInput").value = m.number || "";
-      document.getElementById("adminEditModal").classList.remove("hidden");
-    };
-
-    document.getElementById("cancelEditBtn").addEventListener("click", () => {
-      document.getElementById("adminEditModal").classList.add("hidden");
-      editingMemberId = null;
-    });
-
-    document.getElementById("saveEditBtn").addEventListener("click", () => {
-      if (!editingMemberId) return;
-      const m = members.find(x => x.id === editingMemberId);
-      if (!m) return;
-
-      const newSize = document.getElementById("editSizeSelect").value;
-      const newText = document.getElementById("editTextInput").value.trim();
-      const newNumber = document.getElementById("editNumberInput").value.trim();
-
-      document.getElementById("adminEditModal").classList.add("hidden");
-      askConfirm("ยืนยันการแก้ไขโดย Admin", `บันทึกข้อมูลใหม่ให้ <strong>${escapeHtml(m.name)}</strong>?<br>ไซส์: ${newSize || "-"} | ข้อความ: ${escapeHtml(newText || "-")} | เลข: ${newNumber || "-"}`, () => {
-        const updated = members.map(item => {
-          if (item.id === editingMemberId) {
-            const hasData = Boolean(newSize || newText || newNumber);
-            return { ...item, size: newSize, text: newText, number: newNumber, locked: hasData };
-          }
-          return item;
+          editingMemberId = null;
+          showToast("แก้ไขข้อมูลสำเร็จ");
         });
-        persistMembers(updated);
-        editingMemberId = null;
-        showToast("แก้ไขข้อมูลสำเร็จ");
       });
-    });
 
-    window.confirmResetMember = function(id) {
-      const m = members.find(x => x.id === id);
-      if (!m) return;
-      askConfirm("ยืนยันการรีเซ็ท", `ต้องการล้างข้อมูลและปลดล็อกของ <strong>${escapeHtml(m.name)}</strong> ใช่หรือไม่?`, () => {
-        const updated = members.map(item => {
-          if (item.id === id) {
-            return { ...item, size: "", text: "", number: "", locked: false, deviceId: "" };
-          }
-          return item;
+      function confirmResetMember(id) {
+        const m = members.find(x => x.id === id);
+        if (!m) return;
+        askConfirm("ยืนยันการรีเซ็ท", `ต้องการล้างข้อมูลและปลดล็อกของ <strong>${escapeHtml(m.name)}</strong> ใช่หรือไม่?`, () => {
+          const updated = members.map(item => {
+            if (item.id === id) {
+              return { ...item, size: "", text: "", number: "", locked: false, deviceId: "" };
+            }
+            return item;
+          });
+          persistMembers(updated);
+          showToast(`รีเซ็ทข้อมูล ${m.name} แล้ว`);
         });
-        persistMembers(updated);
-        showToast(`รีเซ็ทข้อมูล ${m.name} แล้ว`);
-      });
-    };
+      }
 
-    window.confirmDeleteMember = function(id) {
-      const m = members.find(x => x.id === id);
-      if (!m) return;
-      askConfirm("ยืนยันการลบรายชื่อ", `ต้องการลบ <strong>${escapeHtml(m.name)}</strong> ออกจากระบบถาวรใช่หรือไม่?`, () => {
-        const updated = members.filter(item => item.id !== id);
-        persistMembers(updated);
-        showToast(`ลบ ${m.name} เรียบร้อย`);
-      });
-    };
+      function confirmDeleteMember(id) {
+        const m = members.find(x => x.id === id);
+        if (!m) return;
+        askConfirm("ยืนยันการลบรายชื่อ", `ต้องการลบ <strong>${escapeHtml(m.name)}</strong> ออกจากระบบถาวรใช่หรือไม่?`, () => {
+          const updated = members.filter(item => item.id !== id);
+          persistMembers(updated);
+          showToast(`ลบ ${m.name} เรียบร้อย`);
+        });
+      }
 
-    document.getElementById("resetDeviceQuotaBtn").addEventListener("click", () => {
-      askConfirm("รีเซ็ทโควตาเครื่องนี้", "ต้องการล้างค่าการจำบันทึก 1 ครั้ง / แก้ไข 2 ครั้ง ของเครื่องนี้ใช่หรือไม่?", () => {
-        localStorage.removeItem(STORAGE_KEY_DEVICE);
-        renderDeviceQuota();
-        showToast("รีเซ็ทโควตาเครื่องนี้แล้ว");
-      });
-    });
-
-    document.getElementById("copyLineBtn").addEventListener("click", () => {
-      let lines = ["🎉 สรุปรายการไซส์เสื้องานปีใหม่ 🎉", "------------------------"];
-      let countDone = 0;
-
-      members.forEach((m, idx) => {
-        if (m.locked) {
-          countDone++;
-          lines.push(`${idx + 1}. ${m.name} | ไซส์: ${m.size} | ข้อความ: ${m.text} | เลข: ${m.number}`);
-        } else {
-          lines.push(`${idx + 1}. ${m.name} | (ยังไม่กรอก)`);
-        }
+      document.getElementById("resetDeviceQuotaBtn").addEventListener("click", () => {
+        askConfirm("รีเซ็ทโควตาเครื่องนี้", "ต้องการล้างค่าการจำบันทึก 1 ครั้ง / แก้ไข 2 ครั้ง ของเครื่องนี้ใช่หรือไม่?", () => {
+          localStorage.removeItem(STORAGE_KEY_DEVICE);
+          renderDeviceQuota();
+          showToast("รีเซ็ทโควตาเครื่องนี้แล้ว");
+        });
       });
 
-      lines.push("------------------------");
-      lines.push(`สรุปยอด: กรอกแล้ว ${countDone}/${members.length} คน`);
+      document.getElementById("copyLineBtn").addEventListener("click", () => {
+        let lines = ["🎉 สรุปรายการไซส์เสื้องานปีใหม่ 🎉", "------------------------"];
+        let countDone = 0;
 
-      const summaryText = lines.join("\n");
-      navigator.clipboard.writeText(summaryText).then(() => {
-        showToast("คัดลอกสรุปสำหรับส่ง LINE แล้ว! 📋");
-      }).catch(() => {
-        prompt("คัดลอกข้อความด้านล่างไปวางใน LINE:", summaryText);
+        members.forEach((m, idx) => {
+          if (m.locked) {
+            countDone++;
+            lines.push(`${idx + 1}. ${m.name} | ไซส์: ${m.size} | ข้อความ: ${m.text} | เลข: ${m.number}`);
+          } else {
+            lines.push(`${idx + 1}. ${m.name} | (ยังไม่กรอก)`);
+          }
+        });
+
+        lines.push("------------------------");
+        lines.push(`สรุปยอด: กรอกแล้ว ${countDone}/${members.length} คน`);
+
+        const summaryText = lines.join("\n");
+        navigator.clipboard.writeText(summaryText).then(() => {
+          showToast("คัดลอกสรุปสำหรับส่ง LINE แล้ว! 📋");
+        }).catch(() => {
+          prompt("คัดลอกข้อความด้านล่างไปวางใน LINE:", summaryText);
+        });
       });
-    });
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
-    }
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
 
-    initTheme();
-    initDatabase();
+      initTheme();
+      initDatabase();
+    })();
   </script>
 </body>
 </html>
