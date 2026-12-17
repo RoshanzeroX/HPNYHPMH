@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
   <title>ลงทะเบียนไซส์เสื้องานปีใหม่</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -24,7 +25,10 @@
           <span id="syncText">กำลังเริ่มต้น...</span>
         </div>
       </div>
-      <button type="button" class="btn btn-sm" id="openAdminBtn">🔒 Admin</button>
+      <div class="header-actions">
+        <button type="button" class="btn btn-sm" id="themeToggleBtn">☀️ Light</button>
+        <button type="button" class="btn btn-sm" id="openAdminBtn">🔒 Admin</button>
+      </div>
     </header>
 
     <!-- User View -->
@@ -50,7 +54,7 @@
           <span>2. กรอกข้อมูล: <strong id="selectedMemberLabel" style="color: var(--accent);"></strong></span>
         </div>
 
-        <div id="lockedNotice" class="hidden" style="background: rgba(0,230,118,0.16); border: 1px solid rgba(0,230,118,0.45); border-radius: 14px; padding: 12px; margin-bottom: 14px; font-size: 0.85rem; line-height: 1.5;">
+        <div id="lockedNotice" class="hidden" style="background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.45); border-radius: 14px; padding: 12px; margin-bottom: 14px; font-size: 0.85rem; line-height: 1.5; color: var(--text-main);">
           🔒 <strong>ข้อมูลถูกล็อกแล้ว</strong><br />
           <span id="lockedSummaryText"></span><br />
           <small style="color: var(--text-muted);">หากต้องการแก้ไข กรุณาติดต่อ Admin เพื่อปลดล็อก/รีเซ็ท หรือใช้สิทธิ์แก้ไขของเครื่องนี้ (ถ้าเป็นรายการที่เครื่องนี้บันทึก)</small>
@@ -212,6 +216,7 @@
     const ADMIN_PASS = "666666";
     const STORAGE_KEY_DATA = "ny_shirt_members_v1";
     const STORAGE_KEY_DEVICE = "ny_shirt_device_quota_v1";
+    const STORAGE_KEY_THEME = "ny_shirt_theme_v1";
     const DB_PATH = "newyear_shirts/members";
 
     const DEFAULT_MEMBERS = [
@@ -236,6 +241,36 @@
     let db = null;
     let useFirebase = false;
     let confirmCallback = null;
+
+    // Theme (Dark / Light) Management
+    function applyTheme(mode) {
+      const isLight = mode === "light";
+      document.body.classList.toggle("light-mode", isLight);
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) {
+        btn.textContent = isLight ? "🌙 Dark" : "☀️ Light";
+      }
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute("content", isLight ? "#dbeafe" : "#0f172a");
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY_THEME, isLight ? "light" : "dark");
+      } catch (e) {}
+    }
+
+    function initTheme() {
+      let savedMode = "dark";
+      try {
+        savedMode = localStorage.getItem(STORAGE_KEY_THEME) || "dark";
+      } catch (e) {}
+      applyTheme(savedMode);
+
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const nextMode = document.body.classList.contains("light-mode") ? "dark" : "light";
+        applyTheme(nextMode);
+      });
+    }
 
     function getDeviceState() {
       try {
@@ -316,7 +351,6 @@
     }
 
     function initDatabase() {
-      // โหลดรายชื่อตั้งต้นขึ้นมาก่อนเสมอ เพื่อไม่ให้หน้าเว็บค้างว่าง
       members = DEFAULT_MEMBERS.map(x => ({ ...x }));
       renderAll();
 
@@ -550,7 +584,7 @@
 
       askConfirm(
         actionLabel,
-        `ชื่อ: <strong>${escapeHtml(m.name)}</strong><br>ไซส์: <strong>${selectedSize}</strong><br>ข้อความ: <strong>${escapeHtml(text)}</strong><br>ตัวเลข: <strong>${finalNumber}</strong><br><br><small style="color:#ffe082;">เมื่อบันทึกแล้วระบบจะล็อกข้อมูลทันที</small>`,
+        `ชื่อ: <strong>${escapeHtml(m.name)}</strong><br>ไซส์: <strong>${selectedSize}</strong><br>ข้อความ: <strong>${escapeHtml(text)}</strong><br>ตัวเลข: <strong>${finalNumber}</strong><br><br><small style="color:var(--warning);">เมื่อบันทึกแล้วระบบจะล็อกข้อมูลทันที</small>`,
         () => {
           const updated = members.map(item => {
             if (item.id === m.id) {
@@ -762,12 +796,13 @@
 
     function escapeHtml(str) {
       return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
     }
 
+    initTheme();
     initDatabase();
   </script>
 </body>
