@@ -76,7 +76,6 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Liquid animated background blobs */
 .bg-blobs {
   position: fixed;
   inset: 0;
@@ -135,7 +134,6 @@ body {
   gap: 16px;
 }
 
-/* Liquid Glass Card */
 .glass-card {
   background: var(--glass-bg);
   backdrop-filter: blur(18px);
@@ -146,7 +144,6 @@ body {
   padding: 20px;
 }
 
-/* Header */
 .app-header {
   display: flex;
   justify-content: space-between;
@@ -200,7 +197,6 @@ body {
   box-shadow: 0 0 8px var(--success);
 }
 
-/* Buttons */
 .btn {
   border: 1px solid var(--glass-border);
   background: var(--glass-bg-strong);
@@ -265,7 +261,6 @@ body {
   width: 100%;
 }
 
-/* Info Banner */
 .quota-banner {
   background: var(--glass-bg);
   backdrop-filter: blur(14px);
@@ -284,7 +279,6 @@ body {
   color: var(--accent);
 }
 
-/* Section Titles */
 .section-title {
   font-size: 1rem;
   font-weight: 600;
@@ -295,7 +289,6 @@ body {
   color: var(--text-main);
 }
 
-/* Member Grid */
 .member-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -365,7 +358,6 @@ body {
   border: 1px solid rgba(245, 158, 11, 0.45);
 }
 
-/* Forms */
 .form-group {
   margin-bottom: 14px;
 }
@@ -410,6 +402,7 @@ body {
   border-radius: 16px;
   padding: 10px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .size-table {
@@ -466,7 +459,7 @@ body.light-mode .size-table td {
 
 .size-quick-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   margin-top: 10px;
 }
@@ -478,7 +471,7 @@ body.light-mode .size-table td {
   border: 1px solid var(--glass-border);
   color: var(--text-main);
   font-weight: 600;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   cursor: pointer;
   text-align: center;
   transition: all 0.15s ease;
@@ -491,21 +484,35 @@ body.light-mode .size-table td {
   box-shadow: 0 4px 12px rgba(79, 172, 254, 0.4);
 }
 
-.selected-size-indicator {
-  margin-top: 8px;
-  font-size: 0.8rem;
-  color: var(--text-muted);
+.size-detail-card {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--item-bg);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.82rem;
+}
+
+.size-detail-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  color: var(--text-main);
 }
 
-.selected-size-indicator strong {
+.size-detail-top strong {
   color: var(--accent);
+  font-size: 0.92rem;
 }
 
-/* Zero pad toggle box */
+.size-detail-specs {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
 .zero-pad-box {
   margin-top: 10px;
   padding: 10px 12px;
@@ -543,7 +550,6 @@ body.light-mode .size-table td {
   border-color: transparent;
 }
 
-/* Admin Panel */
 .hidden {
   display: none !important;
 }
@@ -588,7 +594,6 @@ body.light-mode .size-table td {
   flex-wrap: wrap;
 }
 
-/* Modal */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -644,7 +649,6 @@ body.light-mode .size-table td {
   flex: 1;
 }
 
-/* Toast Notification */
 .toast {
   position: fixed;
   bottom: 24px;
