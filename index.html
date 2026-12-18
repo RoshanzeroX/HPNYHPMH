@@ -411,70 +411,69 @@
         }
       }
 
-      function persistMembers(newList) {
-        const previousMembers = members.map(item => ({ ...item }));
-        members = newList.map(item => ({ ...item }));
+      async function persistMembers(newList) {
+        const nextMembers = newList.map(item => ({ ...item }));
 
-        try {
-          localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(members));
-        } catch (error) {
-          console.warn("Local storage write failed:", error);
+        if (!useFirebase || !db) {
+          showToast("ยังไม่ได้เชื่อมต่อ Firebase จึงไม่สามารถบันทึกข้อมูลกลางได้");
+          document.getElementById("syncText").textContent = "ไม่ได้เชื่อมต่อ Firebase • ไม่ได้บันทึกข้อมูลกลาง";
+          return false;
         }
 
-        renderAll();
+        const saveButton = document.getElementById("submitOrderBtn");
+        if (saveButton) {
+          saveButton.disabled = true;
+          saveButton.dataset.originalText = saveButton.textContent;
+          saveButton.textContent = "กำลังบันทึก...";
+        }
 
-        if (useFirebase && db) {
-          const previousById = new Map(previousMembers.map(item => [item.id, item]));
-          const nextById = new Map(members.map(item => [item.id, item]));
+        document.getElementById("syncText").textContent = "กำลังบันทึกข้อมูลไปยัง Firebase...";
+
+        try {
           const ref = db.ref(DB_PATH);
+          await ref.set(nextMembers);
 
-          ref.transaction((currentValue) => {
-            const remoteList = Array.isArray(currentValue)
-              ? currentValue.filter(Boolean)
-              : currentValue && typeof currentValue === "object"
-                ? Object.values(currentValue).filter(Boolean)
-                : DEFAULT_MEMBERS.map(item => ({ ...item }));
+          const snapshot = await ref.once("value");
+          const savedValue = snapshot.val();
+          const savedMembers = Array.isArray(savedValue)
+            ? savedValue.filter(Boolean)
+            : savedValue && typeof savedValue === "object"
+              ? Object.values(savedValue).filter(Boolean)
+              : [];
 
-            const remoteById = new Map(remoteList.map(item => [item.id, item]));
+          const savedById = new Map(savedMembers.map(item => [item.id, item]));
+          const verified = nextMembers.every(item => {
+            const saved = savedById.get(item.id);
+            return saved && saved.size === item.size && saved.text === item.text &&
+              String(saved.number ?? "") === String(item.number ?? "") &&
+              Boolean(saved.locked) === Boolean(item.locked);
+          }) && savedMembers.length === nextMembers.length;
 
-            for (const [id, oldItem] of previousById) {
-              if (!nextById.has(id)) {
-                remoteById.delete(id);
-                continue;
-              }
+          if (!verified) {
+            throw new Error("Firebase ไม่ได้ยืนยันข้อมูลที่เพิ่งบันทึก กรุณาลองใหม่");
+          }
 
-              const nextItem = nextById.get(id);
-              if (JSON.stringify(oldItem) !== JSON.stringify(nextItem)) {
-                remoteById.set(id, { ...remoteById.get(id), ...nextItem });
-              }
-            }
-
-            for (const [id, nextItem] of nextById) {
-              if (!previousById.has(id)) remoteById.set(id, nextItem);
-            }
-
-            const merged = [];
-            const used = new Set();
-
-            for (const item of remoteList) {
-              if (remoteById.has(item.id) && !used.has(item.id)) {
-                merged.push(remoteById.get(item.id));
-                used.add(item.id);
-              }
-            }
-
-            for (const [id, item] of remoteById) {
-              if (!used.has(id)) merged.push(item);
-            }
-
-            return merged;
-          }, (error, committed) => {
-            if (error || !committed) {
-              console.error("Firebase transaction failed:", error);
-              document.getElementById("syncText").textContent = "บันทึกในเครื่องเท่านั้น • ซิงค์ไม่สำเร็จ";
-              showToast("บันทึกในเครื่องแล้ว แต่ซิงค์ Firebase ไม่สำเร็จ");
-            }
-          }, false);
+          members = savedMembers;
+          try {
+            localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(members));
+          } catch (storageError) {
+            console.warn("Local cache update failed after Firebase save:", storageError);
+          }
+          document.getElementById("syncDot").classList.add("online");
+          document.getElementById("syncText").textContent = "บันทึก Firebase สำเร็จ • Real-time ออนไลน์";
+          renderAll();
+          return true;
+        } catch (error) {
+          console.error("Firebase save/verification failed:", error);
+          document.getElementById("syncText").textContent = "บันทึก Firebase ไม่สำเร็จ";
+          showToast(`บันทึกไม่สำเร็จ: ${error?.message || "ตรวจสอบ Firebase Rules และการเชื่อมต่อ"}`);
+          return false;
+        } finally {
+          if (saveButton) {
+            saveButton.disabled = false;
+            saveButton.textContent = saveButton.dataset.originalText || "✅ ยืนยันและบันทึกข้อมูล";
+            delete saveButton.dataset.originalText;
+          }
         }
       }
 
@@ -749,13 +748,16 @@
         askConfirm(
           actionLabel,
           `ชื่อ: <strong>${escapeHtml(m.name)}</strong><br>ไซส์: <strong>${escapeHtml(selectedSize)}</strong> (${escapeHtml(specText)})<br>ข้อความ: <strong>${escapeHtml(text)}</strong><br>ตัวเลข: <strong>${finalNumber}</strong><br><br><small style="color:var(--warning);">เมื่อบันทึกแล้วระบบจะล็อกข้อมูลทันที</small>`,
-          () => {
+          async () => {
             const updated = members.map(item => {
               if (item.id === m.id) {
                 return { ...item, size: selectedSize, text, number: finalNumber, locked: true, deviceId: device.deviceId };
               }
               return item;
             });
+
+            const saved = await persistMembers(updated);
+            if (!saved) return;
 
             if (isEditingOwn) {
               device.editCount += 1;
@@ -764,7 +766,6 @@
               device.memberId = m.id;
             }
             saveDeviceState(device);
-            persistMembers(updated);
             showToast("บันทึกข้อมูลเรียบร้อยแล้ว 🎉");
           }
         );
@@ -866,8 +867,9 @@
             deviceId: ""
           };
           document.getElementById("newMemberInput").value = "";
-          persistMembers([...members, newItem]);
-          showToast(`เพิ่ม "${name}" เรียบร้อย`);
+          persistMembers([...members, newItem]).then(saved => {
+            if (saved) showToast(`เพิ่ม "${name}" เรียบร้อย`);
+          });
         });
       });
 
@@ -905,9 +907,12 @@
             }
             return item;
           });
-          persistMembers(updated);
-          editingMemberId = null;
-          showToast("แก้ไขข้อมูลสำเร็จ");
+          persistMembers(updated).then(saved => {
+            if (saved) {
+              editingMemberId = null;
+              showToast("แก้ไขข้อมูลสำเร็จ");
+            }
+          });
         });
       });
 
@@ -921,8 +926,9 @@
             }
             return item;
           });
-          persistMembers(updated);
-          showToast(`รีเซ็ทข้อมูล ${m.name} แล้ว`);
+          persistMembers(updated).then(saved => {
+            if (saved) showToast(`รีเซ็ทข้อมูล ${m.name} แล้ว`);
+          });
         });
       }
 
@@ -931,8 +937,9 @@
         if (!m) return;
         askConfirm("ยืนยันการลบรายชื่อ", `ต้องการลบ <strong>${escapeHtml(m.name)}</strong> ออกจากระบบถาวรใช่หรือไม่?`, () => {
           const updated = members.filter(item => item.id !== id);
-          persistMembers(updated);
-          showToast(`ลบ ${m.name} เรียบร้อย`);
+          persistMembers(updated).then(saved => {
+            if (saved) showToast(`ลบ ${m.name} เรียบร้อย`);
+          });
         });
       }
 
